@@ -1,3 +1,4 @@
+// MISFlow application behavior
 const MAX_FILE_SIZE_BYTES = 50 * 1024 * 1024;
 
 const SAMPLE_DATA = [
@@ -15,73 +16,64 @@ const SAMPLE_DATA = [
 
 const SAMPLE_EXCEL_ROWS = [
   ['Location', 'Revenue', 'Expense'],
-  ['Bengaluru', 1050000, 740000],
-  ['Hyderabad', 980000, 700000],
-  ['Chennai', 860000, 610000],
-  ['Bengaluru', 1160000, 810000],
-  ['Pune', 730000, 520000],
-  ['Hyderabad', 890000, 670000],
-  ['Chennai', 760000, 540000],
-  ['Pune', 675000, 495000],
-  ['Delhi', 930000, 690000],
-  ['Delhi', 1040000, 780000]
+  ...SAMPLE_DATA.map((row) => [row.Location, row.Revenue, row.Expense])
 ];
 
 const state = {
   files: [],
   rows: [],
-  mapping: {
-    location: '',
-    revenue: [],
-    expense: []
-  },
+  mapping: { location: '', revenue: [], expense: [] },
   reportRows: [],
   summary: null,
   filterText: '',
   sortValue: 'revenue-desc',
-  detailSelection: {
-    column: '',
-    value: '',
-    rows: []
-  }
+  detailSelection: { column: '', value: '', rows: [] }
 };
 
 const currencyFormatter = new Intl.NumberFormat('en-IN', {
-  style: 'currency',
-  currency: 'INR',
-  maximumFractionDigits: 0
+  style: 'currency', currency: 'INR', maximumFractionDigits: 0
 });
+const numberFormatter = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 });
 
-const numberFormatter = new Intl.NumberFormat('en-IN', {
-  maximumFractionDigits: 0
-});
-
-document.addEventListener('DOMContentLoaded', () => {
-  initializeApp();
-});
+document.addEventListener('DOMContentLoaded', initializeApp);
 
 function initializeApp() {
   const fileInput = document.getElementById('fileInput');
   const uploadZone = document.getElementById('uploadZone');
+  const uploadBtn = document.getElementById('uploadBtn');
   const loadSampleBtn = document.getElementById('loadSampleBtn');
   const clearDataBtn = document.getElementById('clearDataBtn');
   const exportBtn = document.getElementById('exportBtn');
   const searchInput = document.getElementById('reportSearch');
   const sortSelect = document.getElementById('sortBy');
   const downloadSampleExcelBtn = document.getElementById('downloadSampleExcelBtn');
-  const chatbotToggleBtn = document.getElementById('chatbotToggleBtn');
-  const chatbotWidget = document.getElementById('chatbotWidget');
-  const chatbotCloseBtn = document.getElementById('chatbotCloseBtn');
-  const chatbotForm = document.getElementById('chatbotForm');
-  const chatbotInput = document.getElementById('chatbotInput');
-  const chatbotMessages = document.getElementById('chatbotMessages');
-  const quickPromptButtons = document.querySelectorAll('[data-chat-prompt]');
+  const menuButton = document.getElementById('menuButton');
+  const sidebar = document.getElementById('sidebar');
+  const sidebarCloseBtn = document.getElementById('sidebarCloseBtn');
+  const sidebarOverlay = document.getElementById('sidebarOverlay');
 
-  if (!fileInput || !uploadZone || !loadSampleBtn || !clearDataBtn || !exportBtn || !searchInput || !sortSelect || !downloadSampleExcelBtn) {
-    console.error('One or more required UI elements are missing from the page.');
+  if (!fileInput || !uploadZone || !loadSampleBtn || !clearDataBtn || !exportBtn || !searchInput || !sortSelect) {
+    console.error('One or more required UI elements are missing.');
     return;
   }
 
+  const openSidebar = () => {
+    sidebar?.classList.add('open');
+    menuButton?.setAttribute('aria-expanded', 'true');
+    if (sidebarOverlay) sidebarOverlay.hidden = false;
+  };
+  const closeSidebar = () => {
+    sidebar?.classList.remove('open');
+    menuButton?.setAttribute('aria-expanded', 'false');
+    if (sidebarOverlay) sidebarOverlay.hidden = true;
+  };
+
+  menuButton?.addEventListener('click', openSidebar);
+  sidebarCloseBtn?.addEventListener('click', closeSidebar);
+  sidebarOverlay?.addEventListener('click', closeSidebar);
+  sidebar?.querySelectorAll('a').forEach((link) => link.addEventListener('click', closeSidebar));
+
+  uploadBtn?.addEventListener('click', () => fileInput.click());
   fileInput.addEventListener('change', async (event) => {
     const files = Array.from(event.target.files || []);
     if (files.length) {
@@ -96,342 +88,186 @@ function initializeApp() {
       uploadZone.classList.add('dragover');
     });
   });
-
   ['dragleave', 'drop'].forEach((type) => {
     uploadZone.addEventListener(type, (event) => {
       event.preventDefault();
       uploadZone.classList.remove('dragover');
     });
   });
-
   uploadZone.addEventListener('drop', async (event) => {
     const files = Array.from(event.dataTransfer?.files || []);
-    if (files.length) {
-      await handleFiles(files);
-    }
+    if (files.length) await handleFiles(files);
   });
 
-  downloadSampleExcelBtn.addEventListener('click', () => {
-    downloadSampleExcel();
-  });
-
-  loadSampleBtn.addEventListener('click', () => {
-    loadSampleData();
-  });
-
-  clearDataBtn.addEventListener('click', () => {
-    clearAllData();
-  });
-
-  exportBtn.addEventListener('click', () => {
-    exportCurrentReport();
-  });
-
+  downloadSampleExcelBtn?.addEventListener('click', downloadSampleExcel);
+  loadSampleBtn.addEventListener('click', loadSampleData);
+  clearDataBtn.addEventListener('click', clearAllData);
+  exportBtn.addEventListener('click', exportCurrentReport);
   searchInput.addEventListener('input', (event) => {
     state.filterText = event.target.value.trim().toLowerCase();
     renderReportTable();
   });
-
   sortSelect.addEventListener('change', (event) => {
     state.sortValue = event.target.value;
     renderReportTable();
   });
 
-  if (chatbotToggleBtn && chatbotWidget) {
-    chatbotToggleBtn.addEventListener('click', () => {
-      toggleChatbot();
-    });
-  }
+  const chatbotToggleBtn = document.getElementById('chatbotToggleBtn');
+  const chatbotWidget = document.getElementById('chatbotWidget');
+  const chatbotCloseBtn = document.getElementById('chatbotCloseBtn');
+  const chatbotForm = document.getElementById('chatbotForm');
+  const chatbotInput = document.getElementById('chatbotInput');
 
-  if (chatbotCloseBtn && chatbotWidget) {
-    chatbotCloseBtn.addEventListener('click', () => {
-      toggleChatbot(false);
-    });
-  }
-
-  if (chatbotForm && chatbotInput && chatbotMessages) {
-    chatbotForm.addEventListener('submit', (event) => {
-      event.preventDefault();
-      const value = chatbotInput.value.trim();
-      if (!value) {
-        return;
-      }
+  chatbotToggleBtn?.addEventListener('click', () => toggleChatbot());
+  chatbotCloseBtn?.addEventListener('click', () => toggleChatbot(false));
+  chatbotForm?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const value = chatbotInput.value.trim();
+    if (value) {
       handleChatbotPrompt(value);
       chatbotInput.value = '';
       chatbotInput.focus();
-    });
-  }
-
-  quickPromptButtons.forEach((button) => {
-    button.addEventListener('click', () => {
-      const prompt = button.dataset.chatPrompt || '';
-      if (!prompt) {
-        return;
-      }
-      handleChatbotPrompt(prompt);
-      if (chatbotInput) {
-        chatbotInput.focus();
-      }
-    });
+    }
+  });
+  document.querySelectorAll('[data-chat-prompt]').forEach((button) => {
+    button.addEventListener('click', () => handleChatbotPrompt(button.dataset.chatPrompt || ''));
   });
 
   if (typeof XLSX === 'undefined') {
-    setStatus('error', 'SheetJS failed to load. Please refresh the page or check the CDN connection.');
+    setStatus('error', 'SheetJS could not load. Refresh the page or check the CDN connection.');
   }
 
-  renderUploadedFiles();
-  renderMappingControls();
-  renderPreviewTable();
-  renderReportTable();
-  renderDetailPanel();
-  updateKpiCards();
+  renderAll();
 }
 
 function toggleChatbot(forceOpen) {
   const widget = document.getElementById('chatbotWidget');
-  if (!widget) {
-    return;
-  }
-
+  if (!widget) return;
   const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : widget.hidden;
   widget.hidden = !shouldOpen;
-
-  if (shouldOpen) {
-    const input = document.getElementById('chatbotInput');
-    if (input) {
-      input.focus();
-    }
-  }
+  if (shouldOpen) document.getElementById('chatbotInput')?.focus();
 }
 
 function addChatbotMessage(text, type = 'bot') {
-  const messagesContainer = document.getElementById('chatbotMessages');
-  if (!messagesContainer) {
-    return;
-  }
-
+  const container = document.getElementById('chatbotMessages');
+  if (!container) return;
   const message = document.createElement('div');
   message.className = `chatbot-message ${type}`;
   message.textContent = text;
-  messagesContainer.appendChild(message);
-  messagesContainer.scrollTop = messagesContainer.scrollHeight;
+  container.appendChild(message);
+  container.scrollTop = container.scrollHeight;
 }
 
 function handleChatbotPrompt(prompt) {
   const trimmed = String(prompt || '').trim();
-  if (!trimmed) {
-    return;
-  }
-
+  if (!trimmed) return;
   addChatbotMessage(trimmed, 'user');
   const response = generateChatbotResponse(trimmed);
-
-  window.setTimeout(() => {
-    addChatbotMessage(response, 'bot');
-  }, 150);
+  window.setTimeout(() => addChatbotMessage(response, 'bot'), 150);
 }
 
 function generateChatbotResponse(prompt) {
-  const normalizedPrompt = prompt.toLowerCase();
-  const locationColumn = state.mapping.location || 'not selected';
-  const revenueColumns = state.mapping.revenue.length ? state.mapping.revenue.join(', ') : 'not selected';
-  const expenseColumns = state.mapping.expense.length ? state.mapping.expense.join(', ') : 'not selected';
+  const text = prompt.toLowerCase();
+  const location = state.mapping.location || 'not selected';
+  const revenue = state.mapping.revenue.join(', ') || 'not selected';
+  const expense = state.mapping.expense.join(', ') || 'not selected';
 
   if (!state.rows.length) {
-    if (normalizedPrompt.includes('upload') || normalizedPrompt.includes('file') || normalizedPrompt.includes('csv')) {
-      return 'No spreadsheet data is loaded yet. You can download the sample Excel file from the dashboard or upload your own CSV/XLS/XLSX file.';
-    }
-    if (normalizedPrompt.includes('always')) {
-      return 'Always mode is the header explorer page that lets you upload an Excel file and inspect column names and unique values without building a report.';
-    }
-    return 'No data is uploaded yet. Download the sample Excel or upload a CSV/XLS/XLSX file to get started.';
+    return 'Load sample data or upload a CSV, XLS, or XLSX file to begin.';
   }
-
-  if (normalizedPrompt.includes('always')) {
-    return 'Always mode is designed for quick spreadsheet inspection. It opens the header explorer, reads your sheet, and shows unique values for each column so you can quickly validate your data structure.';
+  if (text.includes('map') || text.includes('column')) {
+    return `Current mapping: Location = "${location}", Revenue = "${revenue}", Expense = "${expense}".`;
   }
-
-  if (normalizedPrompt.includes('map') || normalizedPrompt.includes('column')) {
-    return `The current mapping is: Location = "${locationColumn}", Revenue = "${revenueColumns}", Expense = "${expenseColumns}". If these look wrong, choose the correct columns in the mapping panel and the report will recalculate automatically.`;
+  if (text.includes('export')) {
+    return state.summary
+      ? 'Use Export CSV to download the current location-wise report.'
+      : 'Complete the column mapping before exporting.';
   }
-
-  if (normalizedPrompt.includes('export') || normalizedPrompt.includes('csv')) {
-    if (!state.summary || !state.reportRows.length) {
-      return 'There is no valid report yet. Upload data and complete the mapping before exporting a CSV.';
-    }
-    return 'Use the Export CSV button in the top-right actions. It will generate a downloadable file with the current location-wise revenue, expense, and EBITDA summary.';
+  if (text.includes('summary') || text.includes('revenue') || text.includes('ebitda')) {
+    if (!state.summary) return 'Map revenue and expense columns first.';
+    return `Revenue ${formatCurrency(state.summary.totalRevenue)}, Expense ${formatCurrency(state.summary.totalExpense)}, EBITDA ${formatCurrency(state.summary.ebitda)}.`;
   }
-
-  if (normalizedPrompt.includes('summary') || normalizedPrompt.includes('total revenue') || normalizedPrompt.includes('revenue') || normalizedPrompt.includes('ebitda')) {
-    if (!state.summary) {
-      return 'The current report is not ready yet. Map the revenue and expense columns first, then the KPI cards and report will update.';
-    }
-
-    return `Current report summary: Total Revenue ${formatCurrency(state.summary.totalRevenue)}, Total Expense ${formatCurrency(state.summary.totalExpense)}, EBITDA ${formatCurrency(state.summary.ebitda)}, Locations ${state.summary.locationCount}.`;
-  }
-
-  if (normalizedPrompt.includes('file') || normalizedPrompt.includes('upload') || normalizedPrompt.includes('csv')) {
-    return 'Supported files are CSV, XLS, and XLSX. The app processes them locally in the browser and does not upload your files to an external server.';
-  }
-
-  if (normalizedPrompt.includes('report') || normalizedPrompt.includes('location')) {
-    if (!state.summary) {
-      return 'The report is not ready yet. Please complete the mapping for location, revenue, and expense columns.';
-    }
-    return `The report is grouped by location and currently includes ${state.summary.locationCount} locations. Use the search box and sort menu to narrow or reorder the results.`;
-  }
-
-  if (normalizedPrompt.includes('chatbot') || normalizedPrompt.includes('hello') || normalizedPrompt.includes('hi')) {
-    return 'Hi! I can help with upload issues, column mapping, KPI summaries, exports, and how the dashboard works.';
-  }
-
-  return `I can help with this dashboard. Right now, the app has ${state.rows.length} data rows loaded, the selected location column is "${locationColumn}", revenue fields are "${revenueColumns}", and expense fields are "${expenseColumns}". Ask me about mapping, export, report summary, or file upload steps.`;
+  return `The dashboard has ${state.rows.length} rows loaded and ${state.summary?.locationCount || 0} locations.`;
 }
 
 function normalizeColumnName(value) {
-  return String(value || '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, ' ')
-    .trim();
+  return String(value || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 }
 
 function normalizeSelectedColumns(value) {
-  if (Array.isArray(value)) {
-    return value.filter(Boolean);
-  }
-
-  if (typeof value === 'string' && value) {
-    return [value];
-  }
-
-  return [];
+  if (Array.isArray(value)) return value.filter(Boolean);
+  return typeof value === 'string' && value ? [value] : [];
 }
 
-function isRevenueLikeColumn(columnName) {
-  const normalized = normalizeColumnName(columnName);
-  const revenueKeywords = [
-    'revenue', 'sales', 'income', 'turnover', 'net revenue', 'gross revenue', 'total revenue',
-    'sell', 'amount received', 'sales revenue', 'total sales'
-  ];
-
-  return revenueKeywords.some((keyword) => normalized.includes(keyword));
+function isRevenueLikeColumn(column) {
+  const value = normalizeColumnName(column);
+  return ['revenue', 'sales', 'income', 'turnover', 'amount', 'net sales', 'total revenue'].some((item) => value.includes(item));
 }
 
-function isExpenseLikeColumn(columnName) {
-  const normalized = normalizeColumnName(columnName);
-  const expenseKeywords = [
-    'expense', 'expenses', 'cost', 'costs', 'spend', 'operating expense', 'total expense',
-    'expense amount', 'cost of goods', 'marketing', 'salary', 'rent', 'payroll', 'overhead'
-  ];
-
-  return expenseKeywords.some((keyword) => normalized.includes(keyword));
+function isExpenseLikeColumn(column) {
+  const value = normalizeColumnName(column);
+  return ['expense', 'cost', 'spend', 'salary', 'rent', 'payroll', 'overhead', 'marketing'].some((item) => value.includes(item));
 }
 
 function preferMapping(columns) {
   const rules = {
     location: ['branch', 'location', 'store', 'site', 'region', 'city', 'office', 'area'],
     revenue: ['revenue', 'sales', 'income', 'turnover', 'amount', 'net sales', 'total revenue'],
-    expense: ['expense', 'expenses', 'cost', 'costs', 'spend', 'operating expense', 'total expense']
+    expense: ['expense', 'cost', 'spend', 'operating expense', 'total expense']
   };
-
   const matches = {};
-
   Object.entries(rules).forEach(([key, keywords]) => {
-    const target = columns.filter((column) => {
-      const normalized = normalizeColumnName(column);
-      return keywords.some((keyword) => normalized.includes(keyword));
-    });
-
-    matches[key] = key === 'location' ? (target[0] || '') : target;
+    const found = columns.filter((column) => keywords.some((keyword) => normalizeColumnName(column).includes(keyword)));
+    matches[key] = key === 'location' ? (found[0] || '') : found;
   });
-
   return matches;
 }
 
 function isSupportedFile(file) {
-  const supported = ['csv', 'xls', 'xlsx'];
-  const extension = file.name.split('.').pop()?.toLowerCase();
-  return supported.includes(extension || '');
-}
-
-function generateDummyWorkbook() {
-  const workbook = XLSX.utils.book_new();
-  const worksheet = XLSX.utils.aoa_to_sheet(SAMPLE_EXCEL_ROWS);
-  XLSX.utils.book_append_sheet(workbook, worksheet, 'MISFlow_Data');
-  return workbook;
+  return ['csv', 'xls', 'xlsx'].includes(file.name.split('.').pop()?.toLowerCase() || '');
 }
 
 function downloadSampleExcel() {
   if (typeof XLSX === 'undefined') {
-    setStatus('error', 'SheetJS did not load correctly. The dummy Excel file could not be generated.');
+    setStatus('error', 'SheetJS did not load correctly.');
     return;
   }
-
-  const workbook = generateDummyWorkbook();
+  const workbook = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(workbook, XLSX.utils.aoa_to_sheet(SAMPLE_EXCEL_ROWS), 'MISFlow_Data');
   const buffer = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
-  const blob = new Blob([buffer], {
-    type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-  });
-
+  const url = URL.createObjectURL(new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
   const link = document.createElement('a');
-  const dateStamp = new Date().toISOString().slice(0, 10);
-  link.href = URL.createObjectURL(blob);
-  link.download = `misflow-sample-report-${dateStamp}.xlsx`;
-  document.body.appendChild(link);
+  link.href = url;
+  link.download = `misflow-sample-${new Date().toISOString().slice(0, 10)}.xlsx`;
   link.click();
-  link.remove();
-  URL.revokeObjectURL(link.href);
-
-  setStatus('success', 'Dummy Excel file downloaded. Re-upload it to test the import and report workflow.');
+  URL.revokeObjectURL(url);
+  setStatus('success', 'Sample Excel downloaded. Upload it to test the report flow.');
 }
 
 async function handleFiles(files) {
   const validFiles = [];
   const errors = [];
-
   for (const file of files) {
-    if (!isSupportedFile(file)) {
-      errors.push(`${file.name} is not a supported CSV, XLS, or XLSX file.`);
-      continue;
-    }
-
-    if (file.size > MAX_FILE_SIZE_BYTES) {
-      errors.push(`${file.name} exceeds the 50 MB limit.`);
-      continue;
-    }
-
-    validFiles.push(file);
+    if (!isSupportedFile(file)) errors.push(`${file.name} is not supported.`);
+    else if (file.size > MAX_FILE_SIZE_BYTES) errors.push(`${file.name} exceeds 50 MB.`);
+    else validFiles.push(file);
   }
-
   if (!validFiles.length) {
-    if (errors.length) {
-      setStatus('error', errors.join(' '));
-    }
+    if (errors.length) setStatus('error', errors.join(' '));
     return;
   }
 
   const addedFiles = [];
   const fileErrors = [];
-
   for (const file of validFiles) {
     try {
       const rows = await parseWorkbook(file);
-      if (!rows.length) {
-        fileErrors.push(`${file.name} is empty or has no usable rows.`);
-        continue;
-      }
-
-      addedFiles.push({
-        name: file.name,
-        size: file.size,
-        rows,
-        rowsCount: rows.length
-      });
+      if (!rows.length) fileErrors.push(`${file.name} is empty or has no usable rows.`);
+      else addedFiles.push({ name: file.name, size: file.size, rows, rowsCount: rows.length });
     } catch (error) {
-      fileErrors.push(`${file.name} could not be read. ${error.message || 'Please check the file format.'}`);
+      fileErrors.push(`${file.name} could not be read: ${error.message || 'invalid format'}.`);
     }
   }
-
   if (!addedFiles.length) {
     setStatus('error', fileErrors.join(' '));
     return;
@@ -441,338 +277,240 @@ async function handleFiles(files) {
   state.rows = state.files.flatMap((item) => item.rows);
   state.detailSelection = { column: '', value: '', rows: [] };
   buildMappingsFromCurrentData();
-
-  if (fileErrors.length) {
-    setStatus('warning', `${fileErrors.join(' ')} Some files were skipped.`);
-  } else {
-    setStatus('success', `${addedFiles.length} file(s) processed successfully.`);
-  }
-
+  setStatus(fileErrors.length ? 'warning' : 'success', fileErrors.length
+    ? `${fileErrors.join(' ')} Some files were skipped.`
+    : `${addedFiles.length} file(s) processed successfully.`);
   renderAll();
 }
 
 async function parseWorkbook(file) {
-  const buffer = await file.arrayBuffer();
-  const workbook = XLSX.read(buffer, { type: 'array', raw: false, cellDates: true });
-  const firstSheetName = workbook.SheetNames[0];
-  const firstSheet = workbook.Sheets[firstSheetName];
-
-  if (!firstSheet) {
-    throw new Error('The workbook does not contain any sheets.');
-  }
-
-  const rawRows = XLSX.utils.sheet_to_json(firstSheet, {
-    raw: false,
-    defval: '',
-    blankrows: false
-  });
-
-  if (!rawRows.length) {
-    return [];
-  }
-
-  if (Array.isArray(rawRows[0])) {
-    const headers = rawRows[0].map((header, idx) => String(header || `Column ${idx + 1}`));
-    return rawRows.slice(1).map((row) => {
-      const record = {};
-      headers.forEach((header, idx) => {
-        record[header] = row[idx] ?? '';
-      });
-      return record;
-    });
-  }
-
-  return rawRows;
+  const workbook = XLSX.read(await file.arrayBuffer(), { type: 'array', raw: false, cellDates: true });
+  const sheet = workbook.Sheets[workbook.SheetNames[0]];
+  if (!sheet) throw new Error('No worksheets found');
+  return XLSX.utils.sheet_to_json(sheet, { raw: false, defval: '', blankrows: false });
 }
 
 function loadSampleData() {
-  const rows = SAMPLE_DATA.map((row) => ({
-    ...row,
-    Location: row.Location || 'Unassigned'
-  }));
-
+  const rows = SAMPLE_DATA.map((row) => ({ ...row }));
   state.files = [{ name: 'sample-business-report.csv', size: 0, rows, rowsCount: rows.length }];
   state.rows = rows;
   state.detailSelection = { column: '', value: '', rows: [] };
   buildMappingsFromCurrentData();
-  setStatus('success', 'Sample business data loaded. Review the mapped fields and generate the report.');
+  setStatus('success', 'Sample data loaded.');
   renderAll();
 }
 
 function clearAllData() {
   state.files = [];
   state.rows = [];
-  state.mapping = {
-    location: '',
-    revenue: [],
-    expense: []
-  };
+  state.mapping = { location: '', revenue: [], expense: [] };
   state.reportRows = [];
   state.summary = null;
   state.filterText = '';
   state.sortValue = 'revenue-desc';
   state.detailSelection = { column: '', value: '', rows: [] };
-
-  document.getElementById('reportSearch').value = '';
-  document.getElementById('sortBy').value = 'revenue-desc';
+  const search = document.getElementById('reportSearch');
+  const sort = document.getElementById('sortBy');
+  if (search) search.value = '';
+  if (sort) sort.value = 'revenue-desc';
   document.getElementById('exportBtn').disabled = true;
-
-  setStatus('info', 'All uploaded data and demo content were cleared.');
+  setStatus('info', 'All uploaded data was cleared.');
   renderAll();
 }
 
-function filterAvailableColumns(columns, selectedValues) {
+function getAllColumns(rows) {
+  const columns = new Set();
+  rows.forEach((row) => Object.keys(row || {}).forEach((key) => columns.add(key)));
+  return [...columns];
+}
+
+function filterAvailableColumns(columns, selected) {
   const available = new Set(columns);
-  return normalizeSelectedColumns(selectedValues).filter((column) => available.has(column));
+  return normalizeSelectedColumns(selected).filter((column) => available.has(column));
 }
 
 function buildMappingsFromCurrentData() {
   const columns = getAllColumns(state.rows);
   const inferred = preferMapping(columns);
-
   const previousLocation = typeof state.mapping?.location === 'string' ? state.mapping.location : '';
   const previousRevenue = normalizeSelectedColumns(state.mapping?.revenue);
   const previousExpense = normalizeSelectedColumns(state.mapping?.expense);
-
-  const location = columns.includes(previousLocation)
-    ? previousLocation
-    : inferred.location || '';
-
-  const revenueFromPrevious = filterAvailableColumns(columns, previousRevenue);
-  const expenseFromPrevious = filterAvailableColumns(columns, previousExpense);
-
-  const inferredRevenue = Array.isArray(inferred.revenue)
-    ? inferred.revenue.filter((column) => columns.includes(column))
-    : [];
-  const inferredExpense = Array.isArray(inferred.expense)
-    ? inferred.expense.filter((column) => columns.includes(column))
-    : [];
-
-  const finalRevenue = revenueFromPrevious.length
-    ? revenueFromPrevious
-    : inferredRevenue.length
-      ? inferredRevenue
-      : columns.filter((column) => isRevenueLikeColumn(column)).slice(0, 3);
-
-  const finalExpense = expenseFromPrevious.length
-    ? expenseFromPrevious
-    : inferredExpense.length
-      ? inferredExpense
-      : columns.filter((column) => isExpenseLikeColumn(column)).slice(0, 3);
+  const location = columns.includes(previousLocation) ? previousLocation : (inferred.location || '');
+  const revenuePrevious = filterAvailableColumns(columns, previousRevenue);
+  const expensePrevious = filterAvailableColumns(columns, previousExpense);
 
   state.mapping = {
     location,
-    revenue: finalRevenue,
-    expense: finalExpense
+    revenue: revenuePrevious.length ? revenuePrevious : (inferred.revenue.length ? inferred.revenue : columns.filter(isRevenueLikeColumn).slice(0, 3)),
+    expense: expensePrevious.length ? expensePrevious : (inferred.expense.length ? inferred.expense : columns.filter(isExpenseLikeColumn).slice(0, 3))
   };
-
   renderMappingControls();
 }
 
-function getAllColumns(rows) {
-  const columns = new Set();
-  rows.forEach((row) => {
-    Object.keys(row || {}).forEach((key) => columns.add(key));
-  });
-  return [...columns];
-}
-
 function setMappingValue(key, value) {
-  if (key === 'location') {
-    state.mapping.location = value || '';
-    return;
-  }
-
-  state.mapping[key] = Array.isArray(value)
-    ? value.filter(Boolean)
-    : normalizeSelectedColumns(value);
+  if (key === 'location') state.mapping.location = value || '';
+  else state.mapping[key] = Array.isArray(value) ? value.filter(Boolean) : normalizeSelectedColumns(value);
 }
 
 function renderMappingControls() {
-  const mappingGrid = document.getElementById('mappingGrid');
+  const grid = document.getElementById('mappingGrid');
   const columns = getAllColumns(state.rows);
-
   if (!columns.length) {
-    mappingGrid.innerHTML = '<p class="empty-copy">Upload data to map location, revenue, and expense columns.</p>';
+    grid.innerHTML = '<p class="empty-copy">Upload data to map location, revenue, and expense columns.</p>'; 
     return;
   }
-
-  const labels = [
-    { key: 'location', label: 'Location / Branch', multi: false },
+  grid.innerHTML = '';
+  const fields = [
+    { key: 'location', label: 'Location / branch', multi: false },
     { key: 'revenue', label: 'Revenue columns', multi: true },
     { key: 'expense', label: 'Expense columns', multi: true }
   ];
-
-  mappingGrid.innerHTML = '';
-
-  labels.forEach(({ key, label, multi }) => {
+  fields.forEach(({ key, label, multi }) => {
     const field = document.createElement('div');
     field.className = 'map-field';
-
     const labelEl = document.createElement('label');
-    labelEl.setAttribute('for', `mapping-${key}`);
+    labelEl.htmlFor = `mapping-${key}`;
     labelEl.textContent = label;
-
     const select = document.createElement('select');
     select.id = `mapping-${key}`;
-    select.name = key;
     select.setAttribute('aria-label', label);
-
-    if (multi) {
-      select.multiple = true;
-      select.size = Math.min(columns.length + 1, 6);
+    if (multi) { select.multiple = true; select.size = Math.min(columns.length + 1, 6); }
+    else {
+      const option = document.createElement('option');
+      option.value = '';
+      option.textContent = 'Select a column';
+      select.appendChild(option);
     }
-
-    if (!multi) {
-      const placeholder = document.createElement('option');
-      placeholder.value = '';
-      placeholder.textContent = 'Select a column';
-      select.appendChild(placeholder);
-    }
-
     columns.forEach((column) => {
       const option = document.createElement('option');
       option.value = column;
       option.textContent = column;
-
-      if (multi) {
-        const selectedValues = normalizeSelectedColumns(state.mapping[key]);
-        option.selected = selectedValues.includes(column);
-      } else {
-        option.selected = state.mapping.location === column;
-      }
-
+      if (multi) option.selected = normalizeSelectedColumns(state.mapping[key]).includes(column);
+      else option.selected = state.mapping.location === column;
       select.appendChild(option);
     });
-
     select.addEventListener('change', (event) => {
-      const nextValue = multi
-        ? Array.from(event.target.selectedOptions).map((option) => option.value)
-        : event.target.value;
-
-      setMappingValue(key, nextValue);
+      const value = multi ? Array.from(event.target.selectedOptions).map((option) => option.value) : event.target.value;
+      setMappingValue(key, value);
       renderAll();
     });
-
-    field.appendChild(labelEl);
-    field.appendChild(select);
-    mappingGrid.appendChild(field);
+    field.append(labelEl, select);
+    grid.appendChild(field);
   });
 }
 
 function renderUploadedFiles() {
   const list = document.getElementById('uploadedFilesList');
   list.innerHTML = '';
-
   if (!state.files.length) {
     list.classList.add('empty');
-    const li = document.createElement('li');
-    li.textContent = 'No files uploaded yet.';
-    list.appendChild(li);
+    list.innerHTML = '<li>No files uploaded yet.</li>'; 
     return;
   }
-
   list.classList.remove('empty');
-
   state.files.forEach((item) => {
     const li = document.createElement('li');
-
     const meta = document.createElement('div');
     meta.className = 'file-meta';
-
     const name = document.createElement('span');
     name.className = 'file-name';
     name.textContent = item.name;
-
     const size = document.createElement('span');
     size.className = 'file-size';
     size.textContent = `${item.rowsCount} rows • ${formatBytes(item.size)}`;
+    meta.append(name, size);
 
-    meta.appendChild(name);
-    meta.appendChild(size);
-
-    const removeBtn = document.createElement('button');
-    removeBtn.type = 'button';
-    removeBtn.className = 'remove-file-btn';
-    removeBtn.setAttribute('aria-label', `Remove ${item.name}`);
-    removeBtn.textContent = 'Remove';
-    removeBtn.addEventListener('click', () => {
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'remove-file-btn';
+    remove.textContent = 'Remove';
+    remove.setAttribute('aria-label', `Remove ${item.name}`);
+    remove.addEventListener('click', () => {
       const index = state.files.findIndex((entry) => entry.name === item.name);
       if (index >= 0) {
         state.files.splice(index, 1);
         state.rows = state.files.flatMap((entry) => entry.rows);
         state.detailSelection = { column: '', value: '', rows: [] };
-        if (!state.files.length) {
-          state.mapping = {
-            location: '',
-            revenue: [],
-            expense: []
-          };
-        } else {
-          buildMappingsFromCurrentData();
-        }
+        if (!state.files.length) state.mapping = { location: '', revenue: [], expense: [] };
+        else buildMappingsFromCurrentData();
         renderAll();
       }
     });
-
-    li.appendChild(meta);
-    li.appendChild(removeBtn);
+    li.append(meta, remove);
     list.appendChild(li);
   });
 }
 
-function showDetailForValue(column, value) {
-  if (!column || value === null || value === undefined || String(value).trim() === '') {
-    state.detailSelection = { column: '', value: '', rows: [] };
-    renderDetailPanel();
+function renderAll() {
+  renderUploadedFiles();
+  renderMappingControls();
+  renderPreviewTable();
+  renderReportTable();
+  renderDetailPanel();
+}
+
+function renderPreviewTable() {
+  const head = document.getElementById('previewTableHead');
+  const body = document.getElementById('previewTableBody');
+  head.innerHTML = '';
+  body.innerHTML = '';
+  const columns = getAllColumns(state.rows);
+  if (!columns.length) {
+    head.innerHTML = '<th>No data</th>';
+    body.innerHTML = '<tr><td>No preview available.</td></tr>'; 
     return;
   }
-
-  const normalizedValue = String(value).trim();
-  const matchingRows = state.rows.filter((row) => {
-    const rowValue = row[column];
-    return String(rowValue ?? '').trim() === normalizedValue;
+  const shown = columns.slice(0, 8);
+  shown.forEach((column) => {
+    const th = document.createElement('th');
+    th.textContent = column;
+    head.appendChild(th);
   });
+  state.rows.slice(0, 8).forEach((row) => {
+    const tr = document.createElement('tr');
+    shown.forEach((column) => {
+      const td = document.createElement('td');
+      const value = row[column];
+      td.textContent = formatCellValue(value);
+      if (value !== null && value !== undefined && String(value).trim()) {
+        td.classList.add('clickable-cell');
+        td.addEventListener('click', () => showDetailForValue(column, value));
+      }
+      tr.appendChild(td);
+    });
+    body.appendChild(tr);
+  });
+}
 
-  state.detailSelection = {
-    column,
-    value: normalizedValue,
-    rows: matchingRows
-  };
-
+function showDetailForValue(column, value) {
+  const normalized = String(value).trim();
+  const rows = state.rows.filter((row) => String(row[column] ?? '').trim() === normalized);
+  state.detailSelection = { column, value: normalized, rows };
   renderDetailPanel();
 }
 
 function renderDetailPanel() {
-  const summaryEl = document.getElementById('detailSummary');
-  const detailTableHead = document.getElementById('detailTableHead');
-  const detailTableBody = document.getElementById('detailTableBody');
-
-  if (!summaryEl || !detailTableHead || !detailTableBody) {
-    return;
-  }
+  const summary = document.getElementById('detailSummary');
+  const head = document.getElementById('detailTableHead');
+  const body = document.getElementById('detailTableBody');
+  if (!summary || !head || !body) return;
 
   const { column, value, rows } = state.detailSelection;
-
   if (!column || !value || !rows.length) {
-    summaryEl.textContent = 'Click any value in the preview or report to inspect all matching records.';
-    detailTableHead.innerHTML = '';
-    detailTableBody.innerHTML = '<tr><td colspan="1" class="detail-empty">No matching records yet.</td></tr>';
+    summary.textContent = 'Click a value in the preview or report to inspect matching records.';
+    head.innerHTML = '';
+    body.innerHTML = '<tr><td colspan="1" class="detail-empty">No matching records yet.</td></tr>';
     return;
   }
-
   const columns = getAllColumns(rows);
-  summaryEl.textContent = `Showing ${rows.length} matching record${rows.length === 1 ? '' : 's'} for "${column}" = "${value}".`;
-
-  detailTableHead.innerHTML = '';
-  detailTableBody.innerHTML = '';
-
+  summary.textContent = `Showing ${rows.length} record${rows.length === 1 ? '' : 's'} for ${column} = ${value}.`;
+  head.innerHTML = '';
+  body.innerHTML = '';
   columns.forEach((columnName) => {
     const th = document.createElement('th');
     th.textContent = columnName;
-    detailTableHead.appendChild(th);
+    head.appendChild(th);
   });
-
   rows.forEach((row) => {
     const tr = document.createElement('tr');
     columns.forEach((columnName) => {
@@ -780,65 +518,103 @@ function renderDetailPanel() {
       td.textContent = formatCellValue(row[columnName]);
       tr.appendChild(td);
     });
-    detailTableBody.appendChild(tr);
-  });
-}
-
-function renderPreviewTable() {
-  const head = document.getElementById('previewTableHead');
-  const body = document.getElementById('previewTableBody');
-
-  head.innerHTML = '';
-  body.innerHTML = '';
-
-  const columns = getAllColumns(state.rows);
-  if (!columns.length) {
-    head.innerHTML = '<th>No data</th>';
-    body.innerHTML = '<tr><td>No preview available.</td></tr>';
-    return;
-  }
-
-  columns.slice(0, 8).forEach((column) => {
-    const th = document.createElement('th');
-    th.textContent = column;
-    head.appendChild(th);
-  });
-
-  const previewRows = state.rows.slice(0, 8);
-  previewRows.forEach((row) => {
-    const tr = document.createElement('tr');
-    columns.slice(0, 8).forEach((column) => {
-      const td = document.createElement('td');
-      const cellValue = row[column];
-      td.textContent = formatCellValue(cellValue);
-
-      if (cellValue !== null && cellValue !== undefined && String(cellValue).trim() !== '') {
-        td.classList.add('clickable-cell');
-        td.title = `View all matching records for ${column}`;
-        td.addEventListener('click', () => showDetailForValue(column, cellValue));
-      }
-
-      tr.appendChild(td);
-    });
     body.appendChild(tr);
   });
 }
 
-function renderReportTable() {
-  const tableBody = document.getElementById('reportTableBody');
-  tableBody.innerHTML = '';
+function parseCurrency(value) {
+  if (value === null || value === undefined || value === '') return null;
+  const parsed = Number(String(value).trim().replace(/[$,₹]/g, '').replace(/\s+/g, ''));
+  return Number.isFinite(parsed) ? parsed : null;
+}
 
-  const locationColumn = state.mapping.location || '';
+function formatCurrency(value) {
+  return currencyFormatter.format(Number(value || 0));
+}
+
+function formatBytes(bytes) {
+  if (!bytes) return '0 KB';
+  const units = ['B', 'KB', 'MB', 'GB'];
+  let value = bytes;
+  let index = 0;
+  while (value >= 1024 && index < units.length - 1) {
+    value /= 1024;
+    index++;
+  }
+  return `${numberFormatter.format(value)} ${units[index]}`;
+}
+
+function formatCellValue(value) {
+  return value === null || value === undefined ? '' : String(value).trim();
+}
+
+function sumSelectedColumns(row, columns) {
+  return columns
+    .map((column) => parseCurrency(row[column]))
+    .filter((value) => value !== null && Number.isFinite(value))
+    .reduce((sum, value) => sum + value, 0);
+}
+
+function buildReport() {
+  const locationColumn = state.mapping.location;
   const revenueColumns = normalizeSelectedColumns(state.mapping.revenue);
   const expenseColumns = normalizeSelectedColumns(state.mapping.expense);
+  const totals = new Map();
 
-  if (!state.rows.length || !locationColumn || !revenueColumns.length || !expenseColumns.length) {
-    const row = document.createElement('tr');
-    const cell = document.createElement('td');
-    cell.colSpan = 4;
-    cell.textContent = 'Complete the column mapping to generate the report.';
-    row.appendChild(cell);
-    tableBody.appendChild(row);
+  state.rows.forEach((row) => {
+    const location = String(row[locationColumn] ?? '').trim() || 'Unassigned';
+    if (!totals.has(location)) totals.set(location, { location, revenue: 0, expense: 0 });
+    const entry = totals.get(location);
+    entry.revenue += sumSelectedColumns(row, revenueColumns);
+    entry.expense += sumSelectedColumns(row, expenseColumns);
+  });
+
+  const rows = [...totals.values()].map((entry) => ({
+    ...entry,
+    ebitda: entry.revenue - entry.expense,
+    isTotal: false
+  }));
+  const totalRevenue = rows.reduce((sum, row) => sum + row.revenue, 0);
+  const totalExpense = rows.reduce((sum, row) => sum + row.expense, 0);
+  rows.push({
+    location: 'Total',
+    revenue: totalRevenue,
+    expense: totalExpense,
+    ebitda: totalRevenue - totalExpense,
+    isTotal: true
+  });
+
+  return {
+    rows,
+    summary: {
+      totalRevenue,
+      totalExpense,
+      ebitda: totalRevenue - totalExpense,
+      locationCount: totals.size
+    }
+  };
+}
+
+function applySorting(rows, value) {
+  const sorted = [...rows];
+  switch (value) {
+    case 'revenue-asc': return sorted.sort((a, b) => a.revenue - b.revenue);
+    case 'ebitda-desc': return sorted.sort((a, b) => b.ebitda - a.ebitda);
+    case 'ebitda-asc': return sorted.sort((a, b) => a.ebitda - b.ebitda);
+    case 'location-asc': return sorted.sort((a, b) => a.location.localeCompare(b.location));
+    default: return sorted.sort((a, b) => b.revenue - a.revenue);
+  }
+}
+
+function renderReportTable() {
+  const body = document.getElementById('reportTableBody');
+  body.innerHTML = '';
+  const location = state.mapping.location;
+  const revenue = normalizeSelectedColumns(state.mapping.revenue);
+  const expense = normalizeSelectedColumns(state.mapping.expense);
+
+  if (!state.rows.length || !location || !revenue.length || !expense.length) {
+    body.innerHTML = '<tr><td colspan="4">Complete the column mapping to generate the report.</td></tr>';
     document.getElementById('exportBtn').disabled = true;
     document.getElementById('chartBars').innerHTML = '';
     updateKpiCards();
@@ -850,312 +626,131 @@ function renderReportTable() {
   state.summary = report.summary;
   document.getElementById('exportBtn').disabled = false;
 
-  const searchQuery = state.filterText;
-  const filteredRows = [...state.reportRows].filter((row) => {
-    if (!searchQuery) return true;
-    return String(row.location).toLowerCase().includes(searchQuery);
-  });
+  const filtered = report.rows.filter((row) =>
+    !state.filterText || String(row.location).toLowerCase().includes(state.filterText)
+  );
+  const sorted = applySorting(filtered, state.sortValue);
 
-  const sortedRows = applySorting(filteredRows, state.sortValue);
-
-  if (!sortedRows.length) {
-    const row = document.createElement('tr');
-    const cell = document.createElement('td');
-    cell.colSpan = 4;
-    cell.textContent = 'No matching locations found for your search.';
-    row.appendChild(cell);
-    tableBody.appendChild(row);
+  if (!sorted.length) {
+    body.innerHTML = '<tr><td colspan="4">No matching locations found for your search.</td></tr>';
     renderChart([]);
     updateKpiCards();
     return;
   }
 
-  sortedRows.forEach((row) => {
+  sorted.forEach((row) => {
     const tr = document.createElement('tr');
-    if (row.isTotal) {
-      tr.classList.add('total-row');
-    }
+    if (row.isTotal) tr.classList.add('total-row');
 
-    const location = document.createElement('td');
-    location.textContent = row.location;
+    const locationCell = document.createElement('td');
+    locationCell.textContent = row.location;
     if (!row.isTotal) {
-      location.classList.add('clickable-value');
-      location.title = `View matching records for ${row.location}`;
-      location.addEventListener('click', () => showDetailForValue(locationColumn, row.location));
+      locationCell.classList.add('clickable-value');
+      locationCell.addEventListener('click', () => showDetailForValue(state.mapping.location, row.location));
     }
+    const revenueCell = document.createElement('td');
+    revenueCell.textContent = formatCurrency(row.revenue);
+    const expenseCell = document.createElement('td');
+    expenseCell.textContent = formatCurrency(row.expense);
+    const ebitdaCell = document.createElement('td');
+    ebitdaCell.textContent = formatCurrency(row.ebitda);
+    ebitdaCell.classList.toggle('negative', row.ebitda < 0);
+    ebitdaCell.classList.toggle('positive', row.ebitda >= 0);
 
-    const revenue = document.createElement('td');
-    revenue.textContent = formatCurrency(row.revenue);
-
-    const expense = document.createElement('td');
-    expense.textContent = formatCurrency(row.expense);
-
-    const ebitda = document.createElement('td');
-    ebitda.textContent = formatCurrency(row.ebitda);
-    ebitda.classList.toggle('negative', row.ebitda < 0);
-    ebitda.classList.toggle('positive', row.ebitda >= 0);
-
-    tr.appendChild(location);
-    tr.appendChild(revenue);
-    tr.appendChild(expense);
-    tr.appendChild(ebitda);
-    tableBody.appendChild(tr);
+    tr.append(locationCell, revenueCell, expenseCell, ebitdaCell);
+    body.appendChild(tr);
   });
 
-  renderChart(sortedRows.filter((row) => !row.isTotal));
+  renderChart(sorted.filter((row) => !row.isTotal));
   updateKpiCards();
 }
 
-function applySorting(rows, value) {
-  const sorted = [...rows];
-
-  switch (value) {
-    case 'revenue-asc':
-      sorted.sort((a, b) => a.revenue - b.revenue);
-      break;
-    case 'ebitda-desc':
-      sorted.sort((a, b) => b.ebitda - a.ebitda);
-      break;
-    case 'ebitda-asc':
-      sorted.sort((a, b) => a.ebitda - b.ebitda);
-      break;
-    case 'location-asc':
-      sorted.sort((a, b) => a.location.localeCompare(b.location));
-      break;
-    case 'revenue-desc':
-    default:
-      sorted.sort((a, b) => b.revenue - a.revenue);
-      break;
-  }
-
-  return sorted;
-}
-
-function sumSelectedColumns(row, selectedColumns) {
-  const numericValues = selectedColumns
-    .map((column) => parseCurrency(row[column]))
-    .filter((value) => value !== null && Number.isFinite(value));
-
-  return numericValues.reduce((sum, value) => sum + value, 0);
-}
-
-function buildReport() {
-  const locationColumn = state.mapping.location;
-  const revenueColumns = normalizeSelectedColumns(state.mapping.revenue);
-  const expenseColumns = normalizeSelectedColumns(state.mapping.expense);
-  const totals = new Map();
-  const warnings = [];
-
-  state.rows.forEach((row, index) => {
-    const rawLocation = row[locationColumn];
-    const revenue = sumSelectedColumns(row, revenueColumns);
-    const expense = sumSelectedColumns(row, expenseColumns);
-
-    const location = String(rawLocation ?? '').trim() || 'Unassigned';
-
-    if (!revenueColumns.length || !expenseColumns.length) {
-      warnings.push(`Row ${index + 1}: please select at least one revenue column and one expense column.`);
-      return;
-    }
-
-    if (!totals.has(location)) {
-      totals.set(location, { location, revenue: 0, expense: 0 });
-    }
-
-    const rowEntry = totals.get(location);
-    rowEntry.revenue += revenue;
-    rowEntry.expense += expense;
-  });
-
-  if (warnings.length) {
-    setStatus('warning', warnings.join(' '));
-  }
-
-  const rows = [...totals.values()].map((entry) => ({
-    location: entry.location,
-    revenue: entry.revenue,
-    expense: entry.expense,
-    ebitda: entry.revenue - entry.expense,
-    isTotal: false
-  }));
-
-  const totalRevenue = rows.reduce((sum, entry) => sum + entry.revenue, 0);
-  const totalExpense = rows.reduce((sum, entry) => sum + entry.expense, 0);
-  const totalEbitda = totalRevenue - totalExpense;
-
-  rows.push({
-    location: 'Total',
-    revenue: totalRevenue,
-    expense: totalExpense,
-    ebitda: totalEbitda,
-    isTotal: true
-  });
-
-  return {
-    rows,
-    summary: {
-      totalRevenue,
-      totalExpense,
-      ebitda: totalEbitda,
-      locationCount: new Set(rows.filter((row) => !row.isTotal).map((row) => row.location)).size
-    }
-  };
-}
-
 function renderChart(rows) {
-  const chartPanel = document.getElementById('chartBars');
-  chartPanel.innerHTML = '';
-
+  const chart = document.getElementById('chartBars');
+  chart.innerHTML = '';
   if (!rows.length) {
-    chartPanel.innerHTML = '<p class="empty-copy">No chart data available.</p>';
+    chart.innerHTML = '<p class="empty-copy">No chart data available.</p>'; 
     return;
   }
-
-  const maxValue = Math.max(...rows.map((row) => Math.max(Math.abs(row.revenue), Math.abs(row.expense), 1)), 1);
-
+  const max = Math.max(...rows.map((row) => Math.abs(row.revenue)), 1);
   rows.slice(0, 6).forEach((row) => {
-    const rowWrap = document.createElement('div');
-    rowWrap.className = 'chart-row';
-
+    const wrap = document.createElement('div');
+    wrap.className = 'chart-row';
     const top = document.createElement('div');
     top.className = 'chart-row-top';
-
     const label = document.createElement('span');
     label.textContent = row.location;
-
     const value = document.createElement('span');
     value.textContent = formatCurrency(row.revenue);
+    top.append(label, value);
 
     const track = document.createElement('div');
     track.className = 'bar-track';
-
     const fill = document.createElement('div');
     fill.className = 'bar-fill';
-    const width = Math.max((row.revenue / maxValue) * 100, 6);
-    fill.style.width = `${width}%`;
-
-    top.appendChild(label);
-    top.appendChild(value);
+    fill.style.width = `${Math.max((row.revenue / max) * 100, 6)}%`;
     track.appendChild(fill);
-    rowWrap.appendChild(top);
-    rowWrap.appendChild(track);
-    chartPanel.appendChild(rowWrap);
+    wrap.append(top, track);
+    chart.appendChild(wrap);
   });
 }
 
 function updateKpiCards() {
   const summary = state.summary;
-  const revenueCard = document.getElementById('kpiRevenue');
-  const expenseCard = document.getElementById('kpiExpense');
-  const ebitdaCard = document.getElementById('kpiEbitda');
-  const locationsCard = document.getElementById('kpiLocations');
-
-  if (!summary) {
-    revenueCard.textContent = '₹0';
-    expenseCard.textContent = '₹0';
-    ebitdaCard.textContent = '₹0';
-    locationsCard.textContent = '0';
-    return;
+  const values = {
+    kpiRevenue: '₹0',
+    kpiExpense: '₹0',
+    kpiEbitda: '₹0',
+    kpiLocations: '0'
+  };
+  if (summary) {
+    values.kpiRevenue = formatCurrency(summary.totalRevenue);
+    values.kpiExpense = formatCurrency(summary.totalExpense);
+    values.kpiEbitda = formatCurrency(summary.ebitda);
+    values.kpiLocations = String(summary.locationCount);
   }
-
-  revenueCard.textContent = formatCurrency(summary.totalRevenue);
-  expenseCard.textContent = formatCurrency(summary.totalExpense);
-  ebitdaCard.textContent = formatCurrency(summary.ebitda);
-  ebitdaCard.classList.toggle('negative', summary.ebitda < 0);
-  locationsCard.textContent = String(summary.locationCount);
-}
-
-function parseCurrency(value) {
-  if (value === null || value === undefined || value === '') {
-    return null;
-  }
-
-  const normalized = String(value)
-    .trim()
-    .replace(/[$,]/g, '')
-    .replace(/₹/g, '')
-    .replace(/\s+/g, '');
-
-  const parsed = Number(normalized);
-  return Number.isFinite(parsed) ? parsed : null;
-}
-
-function formatCurrency(value) {
-  return currencyFormatter.format(Number(value || 0));
-}
-
-function formatBytes(sizeInBytes) {
-  if (!sizeInBytes) return '0 KB';
-  const units = ['B', 'KB', 'MB', 'GB'];
-  let sizeValue = sizeInBytes;
-  let unitIndex = 0;
-
-  while (sizeValue >= 1024 && unitIndex < units.length - 1) {
-    sizeValue /= 1024;
-    unitIndex += 1;
-  }
-
-  return `${numberFormatter.format(sizeValue)} ${units[unitIndex]}`;
-}
-
-function formatCellValue(value) {
-  if (value === null || value === undefined) {
-    return '';
-  }
-
-  return String(value).trim();
+  Object.entries(values).forEach(([id, value]) => {
+    const card = document.getElementById(id);
+    if (card) card.textContent = value;
+  });
+  const ebitda = document.getElementById('kpiEbitda');
+  ebitda?.classList.toggle('negative', Boolean(summary && summary.ebitda < 0));
 }
 
 function sanitizeCsvCell(value) {
-  const stringValue = String(value ?? '');
-  if (/^(?:[=+\-@])/.test(stringValue)) {
-    return `'${stringValue}`;
-  }
-  return stringValue;
+  const text = String(value ?? '');
+  return /^(?:[=+\-@])/.test(text) ? `'${text}` : text;
 }
 
 function exportCurrentReport() {
   if (!state.summary || !state.reportRows.length) {
-    setStatus('warning', 'There is no valid report to export yet.');
+    setStatus('warning', 'There is no report to export yet.');
     return;
   }
-
   const rows = state.reportRows.filter((row) => !row.isTotal);
-  const totalRow = state.reportRows.find((row) => row.isTotal);
-
-  const csvRows = [
+  const total = state.reportRows.find((row) => row.isTotal);
+  const csv = [
     ['Location', 'Revenue', 'Expense', 'EBITDA'],
     ...rows.map((row) => [row.location, row.revenue, row.expense, row.ebitda]),
-    ['Total', totalRow?.revenue || 0, totalRow?.expense || 0, totalRow?.ebitda || 0]
-  ].map((row) => row.map((cell) => sanitizeCsvCell(cell)).join(','));
+    ['Total', total?.revenue || 0, total?.expense || 0, total?.ebitda || 0]
+  ].map((row) => row.map(sanitizeCsvCell).join(',')).join('\n');
 
-  const content = csvRows.join('\n');
-  const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement('a');
-  const dateStamp = new Date().toISOString().slice(0, 10);
-  anchor.href = url;
-  anchor.download = `misflow-report-${dateStamp}.csv`;
-  anchor.click();
+  const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `misflow-report-${new Date().toISOString().slice(0, 10)}.csv`;
+  link.click();
   URL.revokeObjectURL(url);
-
   setStatus('success', 'CSV export created successfully.');
 }
 
 function setStatus(type, message) {
-  const statusBanner = document.getElementById('statusBanner');
-  statusBanner.className = `status-banner ${type}`;
-  statusBanner.textContent = message;
-}
-
-function renderAll() {
-  renderUploadedFiles();
-  renderMappingControls();
-  renderPreviewTable();
-  renderReportTable();
-  renderDetailPanel();
+  const banner = document.getElementById('statusBanner');
+  if (!banner) return;
+  banner.className = `status-banner ${type}`;
+  banner.textContent = message;
 }
 
 window.addEventListener('beforeunload', () => {
-  // Intentionally do not persist uploaded financial data in browser storage.
+  // Uploaded financial data is intentionally not persisted.
 });
