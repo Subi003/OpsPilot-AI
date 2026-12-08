@@ -18,234 +18,136 @@
   </head>
   <body>
     <div class="app-shell">
-      <aside class="sidebar" aria-label="Sidebar navigation">
+      <aside class="sidebar" id="sidebar" aria-label="Sidebar navigation">
         <div class="brand-block">
-          <div class="brand-mark">M</div>
+          <div class="brand-mark" aria-hidden="true">M</div>
           <div>
             <p class="eyebrow">Business Intelligence</p>
             <h1>MISFlow AI</h1>
           </div>
+          <button class="sidebar-close" id="sidebarCloseBtn" type="button" aria-label="Close navigation">×</button>
         </div>
 
         <nav class="nav">
-          <a href="#overview" class="nav-link active">Overview</a>
-          <a href="always.html" class="nav-link">Always</a>
-          <a href="chatbot.html" class="nav-link">Chatbot</a>
-          <a href="#upload" class="nav-link">Uploads</a>
-          <a href="#mapping" class="nav-link">Mapping</a>
-          <a href="#preview" class="nav-link">Preview</a>
-          <a href="#report" class="nav-link">Report</a>
+          <a href="#overview" class="nav-link active"><span aria-hidden="true">⌂</span> Overview</a>
+          <a href="always.html" class="nav-link"><span aria-hidden="true">◎</span> Always</a>
+          <a href="chatbot.html" class="nav-link"><span aria-hidden="true">◌</span> Chatbot</a>
+          <a href="#upload" class="nav-link"><span aria-hidden="true">⇧</span> Uploads</a>
+          <a href="#mapping" class="nav-link"><span aria-hidden="true">⇄</span> Mapping</a>
+          <a href="#preview" class="nav-link"><span aria-hidden="true">▦</span> Preview</a>
+          <a href="#report" class="nav-link"><span aria-hidden="true">▥</span> Report</a>
         </nav>
 
         <div class="security-card">
-          <h2>Privacy</h2>
-          <p>
-            Files are processed only in the current browser session. No data is uploaded to a
-            server, database, or external API.
-          </p>
+          <span class="security-icon" aria-hidden="true">✓</span>
+          <div>
+            <h2>Local &amp; private</h2>
+            <p>Your spreadsheet stays in this browser session.</p>
+          </div>
         </div>
       </aside>
 
       <main class="main-panel">
         <header class="topbar">
-          <div>
-            <p class="eyebrow">MIS Reporting MVP</p>
-            <h2>Business performance dashboard</h2>
+          <div class="topbar-title">
+            <button class="menu-button" id="menuButton" type="button" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false">☰</button>
+            <div>
+              <p class="eyebrow">MIS reporting</p>
+              <h2>Business performance</h2>
+            </div>
           </div>
 
           <div class="topbar-actions">
-            <button type="button" class="btn btn-secondary" id="downloadSampleExcelBtn">
-              Download Dummy Excel
-            </button>
-            <button type="button" class="btn btn-secondary" id="loadSampleBtn">
-              Load Sample Data
-            </button>
-            <button type="button" class="btn btn-secondary" id="clearDataBtn">
-              Clear Data
-            </button>
-            <button type="button" class="btn btn-primary" id="uploadBtn">
-              Upload File
-            </button>
-            <button type="button" class="btn btn-primary" id="exportBtn" disabled>
-              Export CSV
-            </button>
+            <button type="button" class="btn btn-secondary" id="downloadSampleExcelBtn">Download Excel</button>
+            <button type="button" class="btn btn-secondary" id="loadSampleBtn">Try sample</button>
+            <button type="button" class="btn btn-primary" id="uploadBtn">Upload file</button>
+            <button type="button" class="btn btn-primary" id="exportBtn" disabled>Export CSV</button>
+            <button type="button" class="icon-button" id="clearDataBtn" title="Clear data" aria-label="Clear data">×</button>
           </div>
         </header>
 
         <div id="statusBanner" class="status-banner info" role="status" aria-live="polite">
-          Download the dummy Excel file, re-upload it, and validate the full import-to-report workflow.
+          Download the sample workbook or upload your own CSV, XLS, or XLSX file.
         </div>
 
         <section id="overview" class="metrics-grid" aria-label="KPI summary">
           <article class="metric-card accent">
-            <span class="metric-label">Total Revenue</span>
+            <div class="metric-heading"><span class="metric-label">Total revenue</span><span class="metric-icon">₹</span></div>
             <strong class="metric-value" id="kpiRevenue">₹0</strong>
+            <span class="metric-caption">Across all locations</span>
           </article>
           <article class="metric-card">
-            <span class="metric-label">Total Expense</span>
+            <div class="metric-heading"><span class="metric-label">Total expense</span><span class="metric-icon expense">−</span></div>
             <strong class="metric-value" id="kpiExpense">₹0</strong>
+            <span class="metric-caption">Mapped expense fields</span>
           </article>
           <article class="metric-card">
-            <span class="metric-label">EBITDA</span>
+            <div class="metric-heading"><span class="metric-label">EBITDA</span><span class="metric-icon ebitda">↗</span></div>
             <strong class="metric-value" id="kpiEbitda">₹0</strong>
+            <span class="metric-caption">Revenue minus expense</span>
           </article>
           <article class="metric-card">
-            <span class="metric-label">Locations</span>
+            <div class="metric-heading"><span class="metric-label">Locations</span><span class="metric-icon locations">#</span></div>
             <strong class="metric-value" id="kpiLocations">0</strong>
+            <span class="metric-caption">Unique business units</span>
           </article>
         </section>
 
         <section id="upload" class="panel">
           <div class="panel-header">
-            <div>
-              <p class="eyebrow">Data intake</p>
-              <h3>Upload reports</h3>
-            </div>
+            <div><p class="eyebrow">Data intake</p><h3>Upload reports</h3></div>
+            <span class="panel-badge">CSV · XLS · XLSX</span>
           </div>
 
           <label class="upload-zone" for="fileInput" id="uploadZone">
             <input id="fileInput" type="file" accept=".csv,.xls,.xlsx" multiple aria-label="Upload CSV, XLS, or XLSX files" />
-            <span class="upload-icon" aria-hidden="true">⇪</span>
-            <span class="upload-copy">
-              Drag and drop files here or click to browse. Supported formats: CSV, XLS, XLSX.
-            </span>
+            <span class="upload-icon" aria-hidden="true">⇧</span>
+            <strong>Drop your spreadsheet here</strong>
+            <span class="upload-copy">or <u>browse files</u> from your computer</span>
           </label>
 
-          <div class="upload-meta">
-            <span>Maximum file size: 50 MB per file</span>
-            <span>All processing stays in your browser</span>
-          </div>
-
+          <div class="upload-meta"><span>Maximum 50 MB per file</span><span>Processed locally</span></div>
           <div class="upload-list-wrapper">
             <h4>Uploaded files</h4>
-            <ul id="uploadedFilesList" class="uploaded-files-list empty">
-              <li>No files uploaded yet.</li>
-            </ul>
+            <ul id="uploadedFilesList" class="uploaded-files-list empty"><li>No files uploaded yet.</li></ul>
           </div>
         </section>
 
         <section id="mapping" class="panel">
-          <div class="panel-header">
-            <div>
-              <p class="eyebrow">Column mapping</p>
-              <h3>Map report fields</h3>
-            </div>
-          </div>
-
-          <div id="mappingGrid" class="mapping-grid" aria-live="polite">
-            <p class="empty-copy">Upload data to map location, revenue, and expense columns.</p>
-          </div>
+          <div class="panel-header"><div><p class="eyebrow">Column mapping</p><h3>Map report fields</h3></div></div>
+          <div id="mappingGrid" class="mapping-grid" aria-live="polite"><p class="empty-copy">Upload data to map location, revenue, and expense columns.</p></div>
         </section>
 
         <section id="preview" class="panel">
-          <div class="panel-header">
-            <div>
-              <p class="eyebrow">Data preview</p>
-              <h3>Uploaded records</h3>
-            </div>
-          </div>
-
-          <div class="table-wrapper">
-            <table>
-              <thead>
-                <tr id="previewTableHead"></tr>
-              </thead>
-              <tbody id="previewTableBody"></tbody>
-            </table>
-          </div>
+          <div class="panel-header"><div><p class="eyebrow">Data preview</p><h3>Uploaded records</h3></div></div>
+          <div class="table-wrapper"><table><thead><tr id="previewTableHead"></tr></thead><tbody id="previewTableBody"></tbody></table></div>
         </section>
 
         <section id="report" class="panel report-panel">
           <div class="panel-header report-header">
-            <div>
-              <p class="eyebrow">Location-wise summary</p>
-              <h3>EBITDA estimate report</h3>
-            </div>
-
+            <div><p class="eyebrow">Location-wise summary</p><h3>EBITDA report</h3></div>
             <div class="report-tools">
-              <label class="search-field" for="reportSearch">
-                <span class="sr-only">Search locations</span>
-                <input id="reportSearch" type="search" placeholder="Search locations" />
-              </label>
-              <label class="sort-field" for="sortBy">
-                <span class="sr-only">Sort report</span>
-                <select id="sortBy">
-                  <option value="revenue-desc">Revenue: High to low</option>
-                  <option value="revenue-asc">Revenue: Low to high</option>
-                  <option value="ebitda-desc">EBITDA: High to low</option>
-                  <option value="ebitda-asc">EBITDA: Low to high</option>
-                  <option value="location-asc">Location: A to Z</option>
-                </select>
-              </label>
+              <label class="search-field" for="reportSearch"><span class="sr-only">Search locations</span><input id="reportSearch" type="search" placeholder="Search locations" /></label>
+              <label class="sort-field" for="sortBy"><span class="sr-only">Sort report</span><select id="sortBy"><option value="revenue-desc">Revenue: high to low</option><option value="revenue-asc">Revenue: low to high</option><option value="ebitda-desc">EBITDA: high to low</option><option value="ebitda-asc">EBITDA: low to high</option><option value="location-asc">Location: A to Z</option></select></label>
             </div>
           </div>
-
           <div class="report-layout">
-            <div class="table-wrapper chart-report-table">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Location</th>
-                    <th>Revenue</th>
-                    <th>Expense</th>
-                    <th>EBITDA</th>
-                  </tr>
-                </thead>
-                <tbody id="reportTableBody"></tbody>
-              </table>
-            </div>
-
-            <div class="chart-panel" aria-label="Revenue vs expense chart">
-              <h4>Revenue vs expense</h4>
-              <div id="chartBars" class="chart-bars"></div>
-            </div>
+            <div class="table-wrapper chart-report-table"><table><thead><tr><th>Location</th><th>Revenue</th><th>Expense</th><th>EBITDA</th></tr></thead><tbody id="reportTableBody"></tbody></table></div>
+            <div class="chart-panel" aria-label="Revenue chart"><h4>Revenue by location</h4><div id="chartBars" class="chart-bars"></div></div>
           </div>
         </section>
 
         <div class="chatbot-widget" id="chatbotWidget" hidden>
-          <div class="chatbot-header">
-            <div>
-              <p class="eyebrow">Assistant</p>
-              <h3>OpsPilot Chatbot</h3>
-            </div>
-            <button type="button" class="chatbot-close" id="chatbotCloseBtn" aria-label="Close chatbot">
-              ×
-            </button>
-          </div>
-
-          <div class="chatbot-messages" id="chatbotMessages">
-            <div class="chatbot-message bot">
-              Hi! I can help with upload checks, column mapping, and revenue report questions.
-            </div>
-          </div>
-
-          <div class="chatbot-quick-actions">
-            <button type="button" class="chatbot-prompt" data-chat-prompt="How do I map revenue and expense columns?">
-              Map columns
-            </button>
-            <button type="button" class="chatbot-prompt" data-chat-prompt="What does Always mode do?">
-              Always mode
-            </button>
-            <button type="button" class="chatbot-prompt" data-chat-prompt="Help me export the report.">
-              Export report
-            </button>
-          </div>
-
-          <form id="chatbotForm" class="chatbot-form">
-            <label class="sr-only" for="chatbotInput">Ask the chatbot</label>
-            <input id="chatbotInput" type="text" placeholder="Ask OpsPilot..." />
-            <button type="submit" class="btn btn-primary">Send</button>
-          </form>
+          <div class="chatbot-header"><div><p class="eyebrow">Assistant</p><h3>OpsPilot</h3></div><button type="button" class="chatbot-close" id="chatbotCloseBtn" aria-label="Close chatbot">×</button></div>
+          <div class="chatbot-messages" id="chatbotMessages"><div class="chatbot-message bot">Hi! I can help with uploads, column mapping, and report questions.</div></div>
+          <div class="chatbot-quick-actions"><button type="button" class="chatbot-prompt" data-chat-prompt="How do I map revenue and expense columns?">Map columns</button><button type="button" class="chatbot-prompt" data-chat-prompt="What does Always mode do?">Always mode</button><button type="button" class="chatbot-prompt" data-chat-prompt="Help me export the report.">Export report</button></div>
+          <form id="chatbotForm" class="chatbot-form"><label class="sr-only" for="chatbotInput">Ask the chatbot</label><input id="chatbotInput" type="text" placeholder="Ask OpsPilot..." /><button type="submit" class="btn btn-primary">Send</button></form>
         </div>
 
-        <div class="privacy-footer">
-          <p>
-            This app uses the SheetJS library from the jsDelivr CDN for Excel and CSV parsing in the
-            browser. No files are uploaded to an external server.
-          </p>
-        </div>
+        <footer class="privacy-footer">Spreadsheet data is processed locally using SheetJS and is not uploaded to a server.</footer>
       </main>
     </div>
+    <div class="sidebar-overlay" id="sidebarOverlay" hidden></div>
 
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
     <script src="app.js"></script>
