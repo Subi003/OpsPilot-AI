@@ -737,7 +737,10 @@ function exportCurrentReport() {
     ['Location', 'Revenue', 'Expense', 'EBITDA'],
     ...rows.map((row) => [row.location, row.revenue, row.expense, row.ebitda]),
     ['Total', total?.revenue || 0, total?.expense || 0, total?.ebitda || 0]
-  ].map((row) => row.map(sanitizeCsvCell).join(',')).join('\n');
+  ].map((row) => row.map((cell) => {
+    const safe = sanitizeCsvCell(cell);
+    return /[",\r\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
+  }).join(',')).join('\r\n');
 
   const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
   const link = document.createElement('a');
