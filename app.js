@@ -752,7 +752,7 @@ function exportCurrentReport() {
   const url = URL.createObjectURL(new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8;' }));
   const link = document.createElement('a');
   link.href = url;
-  link.download = `misflow-report-${new Date().toISOString().slice(0, 10)}.csv`;
+  link.download = `misflow-report-${formatLocalDate(new Date())}.csv`;
   link.click();
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   setStatus('success', `CSV export created with ${rows.length} location rows.`);
