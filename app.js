@@ -748,7 +748,7 @@ function exportCurrentReport() {
   link.download = `misflow-report-${new Date().toISOString().slice(0, 10)}.csv`;
   link.click();
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-  setStatus('success', 'CSV export created successfully.');
+  setStatus('success', `CSV export created with ${rows.length} location rows.`);
 }
 
 function setStatus(type, message) {
