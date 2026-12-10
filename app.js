@@ -523,8 +523,9 @@ function renderDetailPanel() {
 }
 
 function parseCurrency(value) {
-  if (value === null || value === undefined || value === '') return null;
-  const parsed = Number(String(value).trim().replace(/[$,₹]/g, '').replace(/\s+/g, ''));
+  const raw = String(value ?? '').trim();
+  if (!raw) return null;
+  const parsed = Number(raw.replace(/[$,₹]/g, '').replace(/\s+/g, ''));
   return Number.isFinite(parsed) ? parsed : null;
 }
 
