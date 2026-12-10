@@ -721,8 +721,9 @@ function updateKpiCards() {
 }
 
 function sanitizeCsvCell(value) {
+  if (typeof value === 'number' && Number.isFinite(value)) return String(value);
   const text = String(value ?? '');
-  return /^(?:[=+\-@])/.test(text) ? `'${text}` : text;
+  return /^[\u0000-\u0020]*[=+\-@]/.test(text) ? `'${text}` : text;
 }
 
 function exportCurrentReport() {
