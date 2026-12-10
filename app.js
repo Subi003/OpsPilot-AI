@@ -238,7 +238,7 @@ function downloadSampleExcel() {
   const url = URL.createObjectURL(new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
   const link = document.createElement('a');
   link.href = url;
-  link.download = `misflow-sample-${new Date().toISOString().slice(0, 10)}.xlsx`;
+  link.download = `misflow-sample-${formatLocalDate(new Date())}.xlsx`;
   link.click();
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   setStatus('success', 'Sample Excel downloaded. Upload it to test the report flow.');
@@ -533,6 +533,13 @@ function parseCurrency(value) {
 
 function formatCurrency(value) {
   return currencyFormatter.format(Number(value || 0));
+}
+
+function formatLocalDate(date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
 }
 
 function formatBytes(bytes) {
