@@ -132,6 +132,9 @@ function initializeApp() {
   document.querySelectorAll('[data-chat-prompt]').forEach((button) => {
     button.addEventListener('click', () => handleChatbotPrompt(button.dataset.chatPrompt || ''));
   });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && chatbotWidget && !chatbotWidget.hidden) toggleChatbot(false);
+  });
 
   if (typeof XLSX === 'undefined') {
     setStatus('error', 'SheetJS could not load. Refresh the page or check the CDN connection.');
@@ -145,7 +148,11 @@ function toggleChatbot(forceOpen) {
   if (!widget) return;
   const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : widget.hidden;
   widget.hidden = !shouldOpen;
+  const toggleButton = document.getElementById('chatbotToggleBtn');
+  toggleButton?.setAttribute('aria-expanded', String(shouldOpen));
+  toggleButton?.setAttribute('aria-label', shouldOpen ? 'Close OpsPilot assistant' : 'Open OpsPilot assistant');
   if (shouldOpen) document.getElementById('chatbotInput')?.focus();
+  else toggleButton?.focus();
 }
 
 function addChatbotMessage(text, type = 'bot') {
@@ -257,6 +264,7 @@ async function handleFiles(files) {
     return;
   }
 
+  setStatus('info', `Reading ${validFiles.length} file(s)…`);
   const addedFiles = [];
   const fileErrors = [];
   for (const file of validFiles) {
@@ -426,13 +434,14 @@ function renderUploadedFiles() {
     remove.textContent = 'Remove';
     remove.setAttribute('aria-label', `Remove ${item.name}`);
     remove.addEventListener('click', () => {
-      const index = state.files.findIndex((entry) => entry.name === item.name);
+      const index = state.files.findIndex((entry) => entry === item);
       if (index >= 0) {
         state.files.splice(index, 1);
         state.rows = state.files.flatMap((entry) => entry.rows);
         state.detailSelection = { column: '', value: '', rows: [] };
         if (!state.files.length) state.mapping = { location: '', revenue: [], expense: [] };
         else buildMappingsFromCurrentData();
+        setStatus('info', `${item.name} removed. ${state.files.length} file(s) remain.`);
         renderAll();
       }
     });
@@ -474,7 +483,14 @@ function renderPreviewTable() {
       td.textContent = formatCellValue(value);
       if (value !== null && value !== undefined && String(value).trim()) {
         td.classList.add('clickable-cell');
-        td.addEventListener('click', () => showDetailForValue(column, value));
+        td.tabIndex = 0;
+        td.setAttribute('role', 'button');
+        td.setAttribute('aria-label', `Show records where ${column} is ${value}`);
+        const inspectValue = () => showDetailForValue(column, value);
+        td.addEventListener('click', inspectValue);
+        td.addEventListener('keydown', (event) => {
+          if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); inspectValue(); }
+        });
       }
       tr.appendChild(td);
     });
@@ -637,7 +653,7 @@ function renderReportTable() {
   document.getElementById('exportBtn').disabled = false;
 
   const filtered = report.rows.filter((row) =>
-    !state.filterText || String(row.location).toLowerCase().includes(state.filterText)
+    !row.isTotal && (!state.filterText || String(row.location).toLowerCase().includes(state.filterText))
   );
   const sorted = applySorting(filtered, state.sortValue);
 
@@ -648,7 +664,8 @@ function renderReportTable() {
     return;
   }
 
-  sorted.forEach((row) => {
+  const visibleRows = state.filterText ? sorted : [...sorted, report.rows.find((row) => row.isTotal)].filter(Boolean);
+  visibleRows.forEach((row) => {
     const tr = document.createElement('tr');
     if (row.isTotal) tr.classList.add('total-row');
 
@@ -656,7 +673,14 @@ function renderReportTable() {
     locationCell.textContent = row.location;
     if (!row.isTotal) {
       locationCell.classList.add('clickable-value');
-      locationCell.addEventListener('click', () => showDetailForValue(state.mapping.location, row.location));
+      locationCell.tabIndex = 0;
+      locationCell.setAttribute('role', 'button');
+      locationCell.setAttribute('aria-label', `Show records for ${row.location}`);
+      const inspectLocation = () => showDetailForValue(state.mapping.location, row.location);
+      locationCell.addEventListener('click', inspectLocation);
+      locationCell.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); inspectLocation(); }
+      });
     }
     const revenueCell = document.createElement('td');
     revenueCell.textContent = formatCurrency(row.revenue);
@@ -686,6 +710,8 @@ function renderChart(rows) {
   rows.slice(0, 6).forEach((row) => {
     const wrap = document.createElement('div');
     wrap.className = 'chart-row';
+    wrap.setAttribute('role', 'img');
+    wrap.setAttribute('aria-label', `${row.location}: revenue ${formatCurrency(row.revenue)}`);
     const top = document.createElement('div');
     top.className = 'chart-row-top';
     const label = document.createElement('span');
@@ -698,7 +724,7 @@ function renderChart(rows) {
     track.className = 'bar-track';
     const fill = document.createElement('div');
     fill.className = 'bar-fill';
-    fill.style.width = `${Math.max((row.revenue / max) * 100, 6)}%`;
+    fill.style.width = `${Math.min(100, Math.max((Math.abs(row.revenue) / max) * 100, 6))}%`;
     track.appendChild(fill);
     wrap.append(top, track);
     chart.appendChild(wrap);
