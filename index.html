@@ -133,10 +133,11 @@
           </div>
           <div class="report-layout">
             <div class="table-wrapper chart-report-table"><table><thead><tr><th>Location</th><th>Revenue</th><th>Expense</th><th>EBITDA</th></tr></thead><tbody id="reportTableBody"></tbody></table></div>
-            <div class="chart-panel" aria-label="Revenue chart"><h4>Revenue by location</h4><div id="chartBars" class="chart-bars"></div></div>
+            <div class="chart-panel" role="region" aria-label="Revenue chart"><h4>Revenue by location</h4><div id="chartBars" class="chart-bars"></div></div>
           </div>
         </section>
 
+        <button type="button" class="chatbot-launch" id="chatbotToggleBtn" aria-controls="chatbotWidget" aria-expanded="false" aria-label="Open OpsPilot assistant">Ask OpsPilot</button>
         <div class="chatbot-widget" id="chatbotWidget" hidden>
           <div class="chatbot-header"><div><p class="eyebrow">Assistant</p><h3>OpsPilot</h3></div><button type="button" class="chatbot-close" id="chatbotCloseBtn" aria-label="Close chatbot">×</button></div>
           <div class="chatbot-messages" id="chatbotMessages"><div class="chatbot-message bot">Hi! I can help with uploads, column mapping, and report questions.</div></div>
