@@ -240,7 +240,7 @@ function downloadSampleExcel() {
   link.href = url;
   link.download = `misflow-sample-${new Date().toISOString().slice(0, 10)}.xlsx`;
   link.click();
-  URL.revokeObjectURL(url);
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   setStatus('success', 'Sample Excel downloaded. Upload it to test the report flow.');
 }
 
