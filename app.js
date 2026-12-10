@@ -525,8 +525,10 @@ function renderDetailPanel() {
 function parseCurrency(value) {
   const raw = String(value ?? '').trim();
   if (!raw) return null;
-  const parsed = Number(raw.replace(/[$,₹]/g, '').replace(/\s+/g, ''));
-  return Number.isFinite(parsed) ? parsed : null;
+  const accountingNegative = /^\(.*\)$/.test(raw);
+  const normalized = raw.replace(/^\((.*)\)$/, '$1');
+  const parsed = Number(normalized.replace(/[$,₹]/g, '').replace(/\s+/g, ''));
+  return Number.isFinite(parsed) ? (accountingNegative ? -Math.abs(parsed) : parsed) : null;
 }
 
 function formatCurrency(value) {
