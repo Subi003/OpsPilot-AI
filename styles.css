@@ -234,3 +234,5 @@ tbody tr:last-child td { border-bottom: none; }
 @media (max-width: 580px) {
   .chatbot-widget { max-height: calc(100dvh - 24px); }
 }
+
+.chatbot-message { overflow-wrap: anywhere; }
