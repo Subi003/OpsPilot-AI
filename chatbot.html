@@ -105,7 +105,9 @@
       function addMessage(text, type='bot') {
         const row = document.createElement('div'); row.className = `chat-message ${type}`;
         const bubble = document.createElement('div'); bubble.className = 'bubble'; bubble.textContent = text;
-        row.appendChild(bubble); chatMessages.appendChild(row); chatMessages.scrollTop = chatMessages.scrollHeight;
+        row.appendChild(bubble); chatMessages.appendChild(row);
+        while (chatMessages.children.length > 100) chatMessages.firstElementChild.remove();
+        chatMessages.scrollTop = chatMessages.scrollHeight;
       }
       function normalize(value) { return String(value ?? '').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim(); }
       function parseNumber(value) {
