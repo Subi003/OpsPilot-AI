@@ -302,7 +302,7 @@ async function handleFiles(files) {
   buildMappingsFromCurrentData();
   setStatus(fileErrors.length ? 'warning' : 'success', fileErrors.length
     ? `${fileErrors.join(' ')} Some files were skipped.`
-    : `${addedFiles.length} file(s) processed successfully.`);
+    : `${addedFiles.length} file(s) processed successfully (${state.rows.length} rows).`);
   renderAll();
 }
 
