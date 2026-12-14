@@ -226,3 +226,5 @@ tbody tr:last-child td { border-bottom: none; }
   .chatbot-launch { right: max(24px, env(safe-area-inset-right)); bottom: max(24px, env(safe-area-inset-bottom)); }
   .chatbot-widget { right: max(24px, env(safe-area-inset-right)); bottom: max(24px, env(safe-area-inset-bottom)); }
 }
+
+.file-name { min-width: 0; overflow-wrap: anywhere; }
