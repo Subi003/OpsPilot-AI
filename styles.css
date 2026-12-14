@@ -221,3 +221,8 @@ tbody tr:last-child td { border-bottom: none; }
 }
 
 .upload-zone[aria-busy="true"] { opacity: 0.72; cursor: progress; }
+
+@supports (padding: max(0px)) {
+  .chatbot-launch { right: max(24px, env(safe-area-inset-right)); bottom: max(24px, env(safe-area-inset-bottom)); }
+  .chatbot-widget { right: max(24px, env(safe-area-inset-right)); bottom: max(24px, env(safe-area-inset-bottom)); }
+}
