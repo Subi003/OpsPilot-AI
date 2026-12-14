@@ -302,6 +302,12 @@ function loadSampleData() {
   const rows = SAMPLE_DATA.map((row) => ({ ...row }));
   state.files = [{ name: 'sample-business-report.csv', size: 0, rows, rowsCount: rows.length }];
   state.rows = rows;
+  state.filterText = '';
+  state.sortValue = 'revenue-desc';
+  const search = document.getElementById('reportSearch');
+  const sort = document.getElementById('sortBy');
+  if (search) search.value = '';
+  if (sort) sort.value = 'revenue-desc';
   state.detailSelection = { column: '', value: '', rows: [] };
   buildMappingsFromCurrentData();
   setStatus('success', 'Sample data loaded.');
