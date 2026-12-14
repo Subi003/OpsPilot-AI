@@ -484,15 +484,18 @@ function renderAll() {
 function renderPreviewTable() {
   const head = document.getElementById('previewTableHead');
   const body = document.getElementById('previewTableBody');
+  const note = document.getElementById('previewNote');
   head.innerHTML = '';
   body.innerHTML = '';
   const columns = getAllColumns(state.rows);
   if (!columns.length) {
+    if (note) note.textContent = 'Upload a file to preview rows and columns.';
     head.innerHTML = '<th>No data</th>';
     body.innerHTML = '<tr><td>No preview available.</td></tr>'; 
     return;
   }
   const shown = columns.slice(0, 8);
+  if (note) note.textContent = `Showing ${Math.min(state.rows.length, 8)} of ${state.rows.length} rows and ${shown.length} of ${columns.length} columns.`;
   shown.forEach((column) => {
     const th = document.createElement('th');
     th.textContent = column;
