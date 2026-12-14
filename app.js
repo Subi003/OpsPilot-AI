@@ -640,6 +640,8 @@ function renderReportTable() {
   const expense = normalizeSelectedColumns(state.mapping.expense);
 
   if (!state.rows.length || !location || !revenue.length || !expense.length) {
+    state.reportRows = [];
+    state.summary = null;
     body.innerHTML = '<tr><td colspan="4">Complete the column mapping to generate the report.</td></tr>';
     document.getElementById('exportBtn').disabled = true;
     document.getElementById('chartBars').innerHTML = '';
