@@ -219,3 +219,5 @@ tbody tr:last-child td { border-bottom: none; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
 }
+
+.upload-zone[aria-busy="true"] { opacity: 0.72; cursor: progress; }
