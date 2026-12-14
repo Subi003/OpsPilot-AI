@@ -405,7 +405,11 @@ function renderMappingControls() {
     const select = document.createElement('select');
     select.id = `mapping-${key}`;
     select.setAttribute('aria-label', label);
-    if (multi) { select.multiple = true; select.size = Math.min(columns.length + 1, 6); }
+    if (multi) {
+      select.multiple = true;
+      select.size = Math.min(columns.length + 1, 6);
+      select.setAttribute('aria-describedby', `mapping-${key}-hint`);
+    }
     else {
       const option = document.createElement('option');
       option.value = '';
@@ -426,6 +430,13 @@ function renderMappingControls() {
       renderAll();
     });
     field.append(labelEl, select);
+    if (multi) {
+      const hint = document.createElement('p');
+      hint.id = `mapping-${key}-hint`;
+      hint.className = 'empty-copy';
+      hint.textContent = 'Hold Ctrl or Command to select multiple columns.';
+      field.appendChild(hint);
+    }
     grid.appendChild(field);
   });
 }
