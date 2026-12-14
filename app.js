@@ -356,6 +356,7 @@ function buildMappingsFromCurrentData() {
 }
 
 function setMappingValue(key, value) {
+  state.detailSelection = { column: '', value: '', rows: [] };
   if (key === 'location') state.mapping.location = value || '';
   else state.mapping[key] = Array.isArray(value) ? value.filter(Boolean) : normalizeSelectedColumns(value);
 }
