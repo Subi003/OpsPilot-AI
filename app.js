@@ -88,11 +88,14 @@ function initializeApp() {
       uploadZone.classList.add('dragover');
     });
   });
-  ['dragleave', 'drop'].forEach((type) => {
-    uploadZone.addEventListener(type, (event) => {
-      event.preventDefault();
-      uploadZone.classList.remove('dragover');
-    });
+  uploadZone.addEventListener('dragleave', (event) => {
+    event.preventDefault();
+    if (event.relatedTarget && uploadZone.contains(event.relatedTarget)) return;
+    uploadZone.classList.remove('dragover');
+  });
+  uploadZone.addEventListener('drop', (event) => {
+    event.preventDefault();
+    uploadZone.classList.remove('dragover');
   });
   uploadZone.addEventListener('drop', async (event) => {
     const files = Array.from(event.dataTransfer?.files || []);
