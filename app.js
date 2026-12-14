@@ -308,6 +308,7 @@ async function handleFiles(files) {
 
 async function parseWorkbook(file) {
   const workbook = XLSX.read(await file.arrayBuffer(), { type: 'array', raw: false, cellDates: true });
+  if (!workbook.SheetNames?.length) throw new Error('The workbook does not contain a readable worksheet.');
   const sheet = workbook.Sheets[workbook.SheetNames[0]];
   if (!sheet) throw new Error('No worksheets found');
   return XLSX.utils.sheet_to_json(sheet, { raw: false, defval: '', blankrows: false });
