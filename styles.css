@@ -230,3 +230,7 @@ tbody tr:last-child td { border-bottom: none; }
 .file-name { min-width: 0; overflow-wrap: anywhere; }
 
 .chatbot-prompt { min-height: 36px; }
+
+@media (max-width: 580px) {
+  .chatbot-widget { max-height: calc(100dvh - 24px); }
+}
