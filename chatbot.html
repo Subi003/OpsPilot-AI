@@ -271,7 +271,7 @@
           sheetToolbar.hidden = workbook.SheetNames.length < 2;
           loadSheet(workbook.SheetNames[0]);
         } catch(error) {
-          workbook = null; uploadedData={fileName:'',headers:[],rows:[]}; dataStatus.dataset.state='error'; dataStatus.textContent=error.message||'Could not read the file. Please upload a valid spreadsheet.';
+          workbook = null; uploadedData={fileName:'',headers:[],rows:[]}; sheetSelect.replaceChildren(); sheetToolbar.hidden=true; dataStatus.dataset.state='error'; dataStatus.textContent=error.message||'Could not read the file. Please upload a valid spreadsheet.';
         } finally { fileInput.value=''; }
       });
       sheetSelect.addEventListener('change',() => {
