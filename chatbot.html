@@ -245,7 +245,13 @@
       function sendPrompt(prompt) {
         const question = String(prompt || '').trim(); if (!question) return;
         addMessage(question,'user');
-        const response = uploadedData.rows.length ? summarize(question) : 'Upload a CSV/XLS/XLSX spreadsheet first. I can then analyze it locally in this browser.';
+        let response;
+        try {
+          response = uploadedData.rows.length ? summarize(question) : 'Upload a CSV/XLS/XLSX spreadsheet first. I can then analyze it locally in this browser.';
+        } catch (error) {
+          console.error('Could not analyze the uploaded worksheet.', error);
+          response = 'I could not analyze that question. Try asking about one column or upload the file again.';
+        }
         window.setTimeout(() => addMessage(response,'bot'),100);
       }
       fileInput.addEventListener('change', async event => {
