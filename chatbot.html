@@ -186,7 +186,7 @@
         const rows = uploadedData.rows, headers = uploadedData.headers;
         if (!rows.length) return 'The selected worksheet has no data rows to check.';
         const blanks = headers.map(header => ({header, count:rows.filter(row => String(row[header] ?? '').trim() === '').length})).filter(item => item.count);
-        const duplicateRows = rows.length - new Set(rows.map(row => JSON.stringify(headers.map(header => row[header])))).size;
+        const duplicateRows = rows.length - new Set(rows.map(row => JSON.stringify(headers.map(header => typeof row[header] === 'string' ? row[header].trim() : row[header])))).size;
         const numericIssues = headers.filter(header => rows.some(row => /amount|revenue|sales|expense|cost|price|profit|quantity|count|total/i.test(header) && String(row[header] ?? '').trim() && parseNumber(row[header]) === null));
         return `Data quality for ${number.format(rows.length)} rows: ${blanks.length ? blanks.map(item => `${item.header}: ${number.format(item.count)} blank`).join('; ') : 'no blank cells detected'}; ${number.format(duplicateRows)} duplicate row(s)${numericIssues.length ? `; non-numeric values in likely metric column(s): ${numericIssues.join(', ')}` : ''}.`;
       }
