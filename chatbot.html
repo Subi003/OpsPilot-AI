@@ -261,7 +261,7 @@
         if (file.size > MAX_FILE_BYTES) { dataStatus.dataset.state='error'; dataStatus.textContent='File is larger than the 100 MB limit. Choose a smaller spreadsheet.'; fileInput.value=''; return; }
         if (!/\.(csv|xls|xlsx)$/i.test(file.name)) { dataStatus.dataset.state='error'; dataStatus.textContent='Unsupported file. Please choose a CSV, XLS, or XLSX file.'; fileInput.value=''; return; }
         if (typeof XLSX === 'undefined') { dataStatus.dataset.state='error'; dataStatus.textContent='Spreadsheet reader failed to load. Check your internet connection and refresh.'; fileInput.value=''; return; }
-        dataStatus.dataset.state='loading'; dataStatus.textContent=`Reading ${file.name} in this browser…`;
+        dataStatus.dataset.state='loading'; dataStatus.textContent=`Reading ${file.name} in this browser…`; fileInput.disabled=true; sheetSelect.disabled=true;
         try {
           workbook = XLSX.read(await file.arrayBuffer(),{type:'array',raw:false,cellDates:true});
           if (!workbook.SheetNames.length) throw new Error('No readable worksheet found.');
@@ -272,7 +272,7 @@
           loadSheet(workbook.SheetNames[0]);
         } catch(error) {
           workbook = null; uploadedData={fileName:'',headers:[],rows:[]}; sheetSelect.replaceChildren(); sheetToolbar.hidden=true; dataStatus.dataset.state='error'; dataStatus.textContent=error.message||'Could not read the file. Please upload a valid spreadsheet.';
-        } finally { fileInput.value=''; }
+        } finally { fileInput.value=''; fileInput.disabled=false; sheetSelect.disabled=false; }
       });
       sheetSelect.addEventListener('change',() => {
         try { loadSheet(sheetSelect.value); }
