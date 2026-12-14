@@ -267,10 +267,20 @@ async function handleFiles(files) {
     return;
   }
 
+  if (typeof XLSX === 'undefined') {
+    setStatus('error', 'Spreadsheet reader is unavailable. Check your connection and refresh the page.');
+    return;
+  }
   setStatus('info', `Reading ${validFiles.length} file(s)…`);
+  const fileInput = document.getElementById('fileInput');
+  const uploadZone = document.getElementById('uploadZone');
+  if (fileInput) fileInput.disabled = true;
+  uploadZone?.setAttribute('aria-busy', 'true');
   const addedFiles = [];
   const fileErrors = [];
-  for (const file of validFiles) {
+  for (let index = 0; index < validFiles.length; index++) {
+    const file = validFiles[index];
+    setStatus('info', `Reading ${file.name} (${index + 1} of ${validFiles.length})…`);
     try {
       const rows = await parseWorkbook(file);
       if (!rows.length) fileErrors.push(`${file.name} is empty or has no usable rows.`);
@@ -279,6 +289,8 @@ async function handleFiles(files) {
       fileErrors.push(`${file.name} could not be read: ${error.message || 'invalid format'}.`);
     }
   }
+  if (fileInput) fileInput.disabled = false;
+  uploadZone?.setAttribute('aria-busy', 'false');
   if (!addedFiles.length) {
     setStatus('error', fileErrors.join(' '));
     return;
