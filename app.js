@@ -62,16 +62,17 @@ function initializeApp() {
     menuButton?.setAttribute('aria-expanded', 'true');
     if (sidebarOverlay) sidebarOverlay.hidden = false;
   };
-  const closeSidebar = () => {
+  const closeSidebar = (restoreFocus = false) => {
     sidebar?.classList.remove('open');
     menuButton?.setAttribute('aria-expanded', 'false');
     if (sidebarOverlay) sidebarOverlay.hidden = true;
+    if (restoreFocus) menuButton?.focus();
   };
 
   menuButton?.addEventListener('click', openSidebar);
-  sidebarCloseBtn?.addEventListener('click', closeSidebar);
-  sidebarOverlay?.addEventListener('click', closeSidebar);
-  sidebar?.querySelectorAll('a').forEach((link) => link.addEventListener('click', closeSidebar));
+  sidebarCloseBtn?.addEventListener('click', () => closeSidebar(true));
+  sidebarOverlay?.addEventListener('click', () => closeSidebar());
+  sidebar?.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => closeSidebar()));
 
   uploadBtn?.addEventListener('click', () => fileInput.click());
   fileInput.addEventListener('change', async (event) => {
