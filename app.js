@@ -544,7 +544,10 @@ function renderPreviewTable() {
 
 function showDetailForValue(column, value) {
   const normalized = String(value).trim();
-  const rows = state.rows.filter((row) => String(row[column] ?? '').trim() === normalized);
+  const rows = state.rows.filter((row) => {
+    const value = String(row[column] ?? '').trim();
+    return value === normalized || (column === state.mapping.location && normalized === 'Unassigned' && !value);
+  });
   state.detailSelection = { column, value: normalized, rows };
   renderDetailPanel();
 }
