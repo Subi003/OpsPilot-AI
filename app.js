@@ -136,7 +136,9 @@ function initializeApp() {
     button.addEventListener('click', () => handleChatbotPrompt(button.dataset.chatPrompt || ''));
   });
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && chatbotWidget && !chatbotWidget.hidden) toggleChatbot(false);
+    if (event.key !== 'Escape') return;
+    if (chatbotWidget && !chatbotWidget.hidden) toggleChatbot(false);
+    if (sidebar?.classList.contains('open')) closeSidebar(true);
   });
 
   if (typeof XLSX === 'undefined') {
