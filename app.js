@@ -755,7 +755,7 @@ function renderChart(rows) {
     chart.innerHTML = '<p class="empty-copy">No chart data available.</p>'; 
     return;
   }
-  const max = Math.max(...rows.map((row) => Math.abs(row.revenue)), 1);
+  const max = rows.reduce((largest, row) => Math.max(largest, Math.abs(row.revenue)), 1);
   rows.slice(0, 6).forEach((row) => {
     const wrap = document.createElement('div');
     wrap.className = 'chart-row';
