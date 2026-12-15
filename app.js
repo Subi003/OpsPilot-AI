@@ -689,12 +689,14 @@ function applySorting(rows, value) {
 
 function renderReportTable() {
   const body = document.getElementById('reportTableBody');
+  const resultCount = document.getElementById('reportResultCount');
   body.innerHTML = '';
   const location = state.mapping.location;
   const revenue = normalizeSelectedColumns(state.mapping.revenue);
   const expense = normalizeSelectedColumns(state.mapping.expense);
 
   if (!state.rows.length || !location || !revenue.length || !expense.length) {
+    if (resultCount) resultCount.textContent = 'Map columns to see locations.';
     state.reportRows = [];
     state.summary = null;
     body.innerHTML = '<tr><td colspan="4">Complete the column mapping to generate the report.</td></tr>';
@@ -713,6 +715,7 @@ function renderReportTable() {
     !row.isTotal && (!state.filterText || String(row.location).toLowerCase().includes(state.filterText))
   );
   const sorted = applySorting(filtered, state.sortValue);
+  if (resultCount) resultCount.textContent = `${sorted.length} location${sorted.length === 1 ? '' : 's'} shown`;
 
   if (!sorted.length) {
     body.innerHTML = '<tr><td colspan="4">No matching locations found for your search.</td></tr>';
