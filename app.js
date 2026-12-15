@@ -590,7 +590,7 @@ function parseCurrency(value) {
   if (!raw) return null;
   const accountingNegative = /^\(.*\)$/.test(raw);
   const normalized = raw.replace(/^\((.*)\)$/, '$1');
-  const parsed = Number(normalized.replace(/[$,₹]/g, '').replace(/\s+/g, ''));
+  const parsed = Number(normalized.replace(/[$£€₹,]/g, '').replace(/\s+/g, ''));
   return Number.isFinite(parsed) ? (accountingNegative ? -Math.abs(parsed) : parsed) : null;
 }
 
