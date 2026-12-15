@@ -232,7 +232,7 @@
             groups.set(key, (groups.get(key) || 0) + item.value);
             groupCounts.set(key, (groupCounts.get(key) || 0) + 1);
           });
-          const ranked = [...groups].sort((a,b) => b[1]-a[1]);
+          const ranked = [...groups].sort((a,b) => (b[1]-a[1]) || a[0].localeCompare(b[0]));
           return `${/average|mean|avg/.test(q) ? 'Average' : 'Total'} ${column} by ${groupColumn}: ${ranked.slice(0,20).map(([name,value]) => `${name}: ${formatValue(column,/average|mean|avg/.test(q) ? value / groupCounts.get(name) : value)}`).join('; ')}${ranked.length>20 ? `; and ${ranked.length-20} more` : ''}.`;
         }
         if (/\b(average|mean|avg)\b/.test(q)) return `Average ${column}${scope} is ${formatValue(column,average)} across ${values.length} row(s).`;
