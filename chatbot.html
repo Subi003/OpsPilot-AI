@@ -100,7 +100,6 @@
       const number = new Intl.NumberFormat('en-IN', { maximumFractionDigits:2 });
       let workbook = null;
       let uploadedData = { fileName:'', headers:[], rows:[] };
-      let lastMetricColumn = '';
 
       function addMessage(text, type='bot') {
         const row = document.createElement('div'); row.className = `chat-message ${type}`;
@@ -213,7 +212,6 @@
           }
           return `I couldn’t identify a numeric column. Available columns: ${headers.join(', ')}. Try “total Revenue”, “average Expense”, or “highest Revenue by City”.`;
         }
-        lastMetricColumn = column;
         let values = rows.map((row,index) => ({row,index,value:parseNumber(row[column])})).filter(item => item.value !== null);
         const category = findMentionedCategory(question,column);
         if (category) values = values.filter(item => normalize(item.row[category.header]) === normalize(category.value));
