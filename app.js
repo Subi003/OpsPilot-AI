@@ -674,7 +674,7 @@ function applySorting(rows, value) {
     case 'revenue-asc': return sorted.sort((a, b) => a.revenue - b.revenue);
     case 'ebitda-desc': return sorted.sort((a, b) => b.ebitda - a.ebitda);
     case 'ebitda-asc': return sorted.sort((a, b) => a.ebitda - b.ebitda);
-    case 'location-asc': return sorted.sort((a, b) => a.location.localeCompare(b.location));
+    case 'location-asc': return sorted.sort((a, b) => a.location.localeCompare(b.location, undefined, { sensitivity: 'base' }));
     default: return sorted.sort((a, b) => b.revenue - a.revenue);
   }
 }
