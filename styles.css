@@ -236,3 +236,5 @@ tbody tr:last-child td { border-bottom: none; }
 }
 
 .chatbot-message { overflow-wrap: anywhere; }
+
+.report-result-count { display: inline-flex; align-items: center; min-height: 38px; padding: 0 10px; color: var(--muted); font-size: 0.75rem; white-space: nowrap; }
