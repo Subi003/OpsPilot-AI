@@ -109,7 +109,7 @@
         while (chatMessages.children.length > 100) chatMessages.firstElementChild.remove();
         chatMessages.scrollTop = chatMessages.scrollHeight;
       }
-      function normalize(value) { return String(value ?? '').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim(); }
+      function normalize(value) { return String(value ?? '').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim(); }
       function parseNumber(value) {
         if (typeof value === 'number' && Number.isFinite(value)) return value;
         if (value === null || value === undefined || String(value).trim() === '') return null;
