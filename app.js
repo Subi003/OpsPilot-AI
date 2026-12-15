@@ -282,8 +282,9 @@ async function handleFiles(files) {
   uploadZone?.setAttribute('aria-busy', 'true');
   const addedFiles = [];
   const fileErrors = [];
-  for (let index = 0; index < validFiles.length; index++) {
-    const file = validFiles[index];
+  try {
+    for (let index = 0; index < validFiles.length; index++) {
+      const file = validFiles[index];
     setStatus('info', `Reading ${file.name} (${index + 1} of ${validFiles.length})…`);
     try {
       const rows = await parseWorkbook(file);
@@ -292,9 +293,11 @@ async function handleFiles(files) {
     } catch (error) {
       fileErrors.push(`${file.name} could not be read: ${error.message || 'invalid format'}.`);
     }
+    }
+  } finally {
+    if (fileInput) fileInput.disabled = false;
+    uploadZone?.setAttribute('aria-busy', 'false');
   }
-  if (fileInput) fileInput.disabled = false;
-  uploadZone?.setAttribute('aria-busy', 'false');
   if (!addedFiles.length) {
     setStatus('error', fileErrors.join(' '));
     return;
