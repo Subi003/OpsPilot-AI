@@ -280,7 +280,7 @@
       });
       sheetSelect.addEventListener('change',() => {
         try { loadSheet(sheetSelect.value); }
-        catch(error) { dataStatus.dataset.state='error'; dataStatus.textContent=error.message; }
+        catch(error) { uploadedData={fileName:uploadedData.fileName,headers:[],rows:[]}; dataStatus.dataset.state='error'; dataStatus.textContent=error.message; }
       });
       chatForm.addEventListener('submit',event => { event.preventDefault(); const question=chatInput.value.trim(); if(!question)return; chatInput.value=''; sendPrompt(question); chatInput.focus(); });
       document.querySelectorAll('.quick-btn').forEach(button => button.addEventListener('click',() => sendPrompt(button.dataset.prompt)));
