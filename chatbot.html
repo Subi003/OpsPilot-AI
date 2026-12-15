@@ -229,7 +229,7 @@
           const groups = new Map();
           values.forEach(item => { const key = String(item.row[groupColumn] ?? '').trim() || '(blank)'; groups.set(key,(groups.get(key)||0)+item.value); });
           const ranked = [...groups].sort((a,b) => b[1]-a[1]);
-          return `${/average|mean|avg/.test(q) ? 'Average' : 'Total'} ${column} by ${groupColumn}: ${ranked.slice(0,20).map(([name,value]) => `${name}: ${formatValue(column,/average|mean|avg/.test(q) ? value / values.filter(item => String(item.row[groupColumn] ?? '').trim() === name).length : value)}`).join('; ')}${ranked.length>20 ? `; and ${ranked.length-20} more` : ''}.`;
+          return `${/average|mean|avg/.test(q) ? 'Average' : 'Total'} ${column} by ${groupColumn}: ${ranked.slice(0,20).map(([name,value]) => `${name}: ${formatValue(column,/average|mean|avg/.test(q) ? value / values.filter(item => (String(item.row[groupColumn] ?? '').trim() || '(blank)') === name).length : value)}`).join('; ')}${ranked.length>20 ? `; and ${ranked.length-20} more` : ''}.`;
         }
         if (/\b(average|mean|avg)\b/.test(q)) return `Average ${column}${scope} is ${formatValue(column,average)} across ${values.length} row(s).`;
         if (/\bmedian\b/.test(q)) return `Median ${column}${scope} is ${formatValue(column,median)} across ${values.length} row(s).`;
