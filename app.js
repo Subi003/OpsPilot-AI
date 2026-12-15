@@ -72,7 +72,15 @@ function initializeApp() {
   menuButton?.addEventListener('click', openSidebar);
   sidebarCloseBtn?.addEventListener('click', () => closeSidebar(true));
   sidebarOverlay?.addEventListener('click', () => closeSidebar());
-  sidebar?.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => closeSidebar()));
+  sidebar?.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => {
+    sidebar.querySelectorAll('.nav-link').forEach((item) => {
+      const isActive = item === link;
+      item.classList.toggle('active', isActive);
+      if (isActive && link.hash) item.setAttribute('aria-current', 'location');
+      else item.removeAttribute('aria-current');
+    });
+    closeSidebar();
+  }));
 
   uploadBtn?.addEventListener('click', () => fileInput.click());
   fileInput.addEventListener('change', async (event) => {
