@@ -773,7 +773,7 @@ function renderChart(rows) {
     track.className = 'bar-track';
     const fill = document.createElement('div');
     fill.className = 'bar-fill';
-    fill.style.width = `${Math.min(100, Math.max((Math.abs(row.revenue) / max) * 100, 6))}%`;
+    fill.style.width = row.revenue === 0 ? '0%' : `${Math.min(100, Math.max((Math.abs(row.revenue) / max) * 100, 6))}%`;
     track.appendChild(fill);
     wrap.append(top, track);
     chart.appendChild(wrap);
