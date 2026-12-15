@@ -258,6 +258,7 @@ function downloadSampleExcel() {
 }
 
 async function handleFiles(files) {
+  if (document.getElementById('uploadZone')?.getAttribute('aria-busy') === 'true') return;
   const validFiles = [];
   const errors = [];
   for (const file of files) {
