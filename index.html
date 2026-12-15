@@ -140,7 +140,7 @@
         </section>
 
         <button type="button" class="chatbot-launch" id="chatbotToggleBtn" aria-controls="chatbotWidget" aria-expanded="false" aria-label="Open OpsPilot assistant">Ask OpsPilot</button>
-        <div class="chatbot-widget" id="chatbotWidget" hidden>
+        <div class="chatbot-widget" id="chatbotWidget" role="region" aria-label="OpsPilot assistant" hidden>
           <div class="chatbot-header"><div><p class="eyebrow">Assistant</p><h3>OpsPilot</h3></div><button type="button" class="chatbot-close" id="chatbotCloseBtn" aria-label="Close chatbot">×</button></div>
           <div class="chatbot-messages" id="chatbotMessages" role="log" aria-live="polite" aria-relevant="additions"><div class="chatbot-message bot">Hi! I can help with uploads, column mapping, and report questions.</div></div>
           <div class="chatbot-quick-actions"><button type="button" class="chatbot-prompt" data-chat-prompt="How do I map revenue and expense columns?">Map columns</button><button type="button" class="chatbot-prompt" data-chat-prompt="What does Always mode do?">Always mode</button><button type="button" class="chatbot-prompt" data-chat-prompt="Help me export the report.">Export report</button></div>
