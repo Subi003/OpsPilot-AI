@@ -132,7 +132,7 @@
         });
       }
       function loadSheet(sheetName) {
-        if (!workbook || !workbook.Sheets[sheetName]) return;
+        if (!workbook || !workbook.Sheets[sheetName]) throw new Error('The selected worksheet could not be found.');
         const matrix = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { header:1, defval:'', blankrows:false, raw:false });
         if (!matrix.length) throw new Error(`Worksheet “${sheetName}” is empty.`);
         const headers = escapeHeaderRow(matrix[0]);
