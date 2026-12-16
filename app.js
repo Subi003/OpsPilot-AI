@@ -716,7 +716,7 @@ function renderReportTable() {
   document.getElementById('exportBtn').disabled = false;
 
   const filtered = report.rows.filter((row) =>
-    !row.isTotal && (!state.filterText || String(row.location).toLowerCase().includes(state.filterText))
+    !row.isTotal && (!state.filterText || normalizeSearchText(row.location).includes(state.filterText))
   );
   const sorted = applySorting(filtered, state.sortValue);
   if (resultCount) resultCount.textContent = `${sorted.length} location${sorted.length === 1 ? '' : 's'} shown`;
