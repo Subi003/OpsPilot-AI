@@ -242,6 +242,7 @@ tbody tr:hover td { background: #f8fbf9; }
 .chatbot-message { overflow-wrap: anywhere; }
 
 .report-result-count { display: inline-flex; align-items: center; min-height: 38px; padding: 0 10px; color: var(--muted); font-size: 0.75rem; white-space: nowrap; }
+.chart-row-top span:last-child { font-variant-numeric: tabular-nums; }
 
 .nav-link[aria-current="location"] { box-shadow: inset 3px 0 0 #79c69e; }
 
