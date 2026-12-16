@@ -231,6 +231,7 @@ tbody tr:hover td { background: #f8fbf9; }
 }
 
 .file-name { min-width: 0; overflow-wrap: anywhere; }
+.file-size { font-variant-numeric: tabular-nums; }
 
 .chatbot-prompt { min-height: 36px; }
 
