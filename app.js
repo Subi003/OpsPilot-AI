@@ -215,6 +215,10 @@ function normalizeColumnName(value) {
   return String(value || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 }
 
+function normalizeSearchText(value) {
+  return String(value || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+}
+
 function normalizeSelectedColumns(value) {
   if (Array.isArray(value)) return value.filter(Boolean);
   return typeof value === 'string' && value ? [value] : [];
