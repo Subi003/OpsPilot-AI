@@ -278,7 +278,8 @@ async function handleFiles(files) {
   for (const file of files) {
     if (!isSupportedFile(file)) errors.push(`${file.name} is not supported.`);
     else if (file.size > MAX_FILE_SIZE_BYTES) errors.push(`${file.name} exceeds 50 MB.`);
-    else validFiles.push(file);
+    else if (seenFiles.has(`${file.name.toLowerCase()}:${file.size}`)) errors.push(`${file.name} is already loaded.`);
+    else { seenFiles.add(`${file.name.toLowerCase()}:${file.size}`); validFiles.push(file); }
   }
   if (!validFiles.length) {
     if (errors.length) setStatus('error', errors.join(' '));
