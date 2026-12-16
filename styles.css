@@ -147,6 +147,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
 thead th { background: #f4f7f5; color: #536158; padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; text-transform: uppercase; letter-spacing: 0.07em; font-size: 0.68rem; }
 tbody td { padding: 10px 12px; border-bottom: 1px solid #edf1ee; font-size: 0.82rem; }
 tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover td { background: #f8fbf9; }
 .total-row td { background: #f7faf8; font-weight: 800; }
 .clickable-cell, .clickable-value { cursor: pointer; color: var(--primary); font-weight: 700; }
 .clickable-cell:focus-visible, .clickable-value:focus-visible { outline: 3px solid rgba(20, 107, 73, 0.35); outline-offset: -2px; }
