@@ -135,7 +135,8 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
 .file-meta { display: flex; flex-direction: column; gap: 2px; }
 .file-name { font-size: 0.84rem; font-weight: 700; }
 .file-size { color: var(--muted); font-size: 0.72rem; }
-.remove-file-btn { border: none; background: transparent; color: var(--danger); font-size: 0.78rem; font-weight: 700; }
+.remove-file-btn { min-height: 36px; padding: 6px 8px; border: none; border-radius: 7px; background: transparent; color: var(--danger); font-size: 0.78rem; font-weight: 700; }
+.remove-file-btn:hover { background: var(--danger-soft); }
 
 .mapping-grid { display: grid; grid-template-columns: repeat(3, minmax(180px, 1fr)); gap: 12px; }
 .map-field { display: flex; flex-direction: column; gap: 7px; }
