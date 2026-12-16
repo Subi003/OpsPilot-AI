@@ -130,6 +130,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
 .upload-list-wrapper h4 { margin: 0 0 8px; font-size: 0.78rem; }
 .uploaded-files-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
 .uploaded-files-list li { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #f8faf9; border: 1px solid var(--border); border-radius: 9px; padding: 10px 12px; }
+.uploaded-files-list li:hover { border-color: #bfd3c5; }
 .uploaded-files-list.empty li { justify-content: flex-start; color: var(--muted); border-style: dashed; background: transparent; font-size: 0.82rem; }
 .file-meta { display: flex; flex-direction: column; gap: 2px; }
 .file-name { font-size: 0.84rem; font-weight: 700; }
