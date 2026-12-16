@@ -176,6 +176,7 @@ function addChatbotMessage(text, type = 'bot') {
   message.className = `chatbot-message ${type}`;
   message.textContent = text;
   container.appendChild(message);
+  while (container.children.length > 100) container.firstElementChild.remove();
   container.scrollTop = container.scrollHeight;
 }
 
