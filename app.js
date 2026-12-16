@@ -274,6 +274,7 @@ async function handleFiles(files) {
   if (document.getElementById('uploadZone')?.getAttribute('aria-busy') === 'true') return;
   const validFiles = [];
   const errors = [];
+  const seenFiles = new Set(state.files.map((item) => `${item.name.toLowerCase()}:${item.size}`));
   for (const file of files) {
     if (!isSupportedFile(file)) errors.push(`${file.name} is not supported.`);
     else if (file.size > MAX_FILE_SIZE_BYTES) errors.push(`${file.name} exceeds 50 MB.`);
