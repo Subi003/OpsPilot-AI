@@ -234,6 +234,7 @@ tbody tr:hover td { background: #f8fbf9; }
 .file-size { font-variant-numeric: tabular-nums; }
 
 .chatbot-prompt { min-height: 36px; }
+.chatbot-prompt:hover { background: var(--primary-soft); border-color: #b9dfc8; }
 
 @media (max-width: 580px) {
   .chatbot-widget { max-height: calc(100dvh - 24px); }
