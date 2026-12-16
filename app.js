@@ -116,7 +116,7 @@ function initializeApp() {
   clearDataBtn.addEventListener('click', clearAllData);
   exportBtn.addEventListener('click', exportCurrentReport);
   searchInput.addEventListener('input', (event) => {
-    state.filterText = event.target.value.trim().toLowerCase();
+    state.filterText = normalizeSearchText(event.target.value);
     renderReportTable();
   });
   sortSelect.addEventListener('change', (event) => {
