@@ -149,6 +149,7 @@ tbody td { padding: 10px 12px; border-bottom: 1px solid #edf1ee; font-size: 0.82
 tbody tr:last-child td { border-bottom: none; }
 tbody tr:hover td { background: #f8fbf9; }
 .total-row td { background: #f7faf8; font-weight: 800; }
+.chart-report-table td:not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; }
 .clickable-cell, .clickable-value { cursor: pointer; color: var(--primary); font-weight: 700; }
 .clickable-cell:focus-visible, .clickable-value:focus-visible { outline: 3px solid rgba(20, 107, 73, 0.35); outline-offset: -2px; }
 .detail-summary { margin: 0 0 10px; color: var(--muted); font-size: 0.82rem; }
