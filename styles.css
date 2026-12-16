@@ -241,6 +241,7 @@ tbody tr:hover td { background: #f8fbf9; }
 }
 
 .chatbot-message { overflow-wrap: anywhere; }
+.chatbot-form input { min-height: 38px; }
 
 .report-result-count { display: inline-flex; align-items: center; min-height: 38px; padding: 0 10px; color: var(--muted); font-size: 0.75rem; white-space: nowrap; }
 .chart-row-top span:last-child { font-variant-numeric: tabular-nums; }
