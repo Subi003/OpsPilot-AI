@@ -92,7 +92,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
 .btn-secondary { background: white; color: var(--ink); border-color: var(--border); }
 .icon-button { width: 40px; padding: 0; background: white; border-color: var(--border); color: var(--muted); font-size: 1.1rem; }
 
-.status-banner { border-radius: 10px; padding: 11px 14px; margin-bottom: 16px; border: 1px solid transparent; font-size: 0.86rem; }
+.status-banner { border-radius: 10px; padding: 11px 14px; margin-bottom: 16px; border: 1px solid transparent; font-size: 0.86rem; line-height: 1.5; }
 .status-banner.info { background: #edf5ff; border-color: #d5e7fb; color: #315e8a; }
 .status-banner.success { background: #edf8f1; border-color: #d1ebdc; color: #28704c; }
 .status-banner.error { background: var(--danger-soft); border-color: #f2caca; color: #923838; }
