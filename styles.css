@@ -142,6 +142,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
 .map-field select { width: 100%; min-height: 42px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 9px; background: white; }
 .empty-copy { margin: 0; color: var(--muted); font-size: 0.82rem; }
 .table-wrapper { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
+.table-wrapper thead th { position: sticky; top: 0; z-index: 1; }
 .table-wrapper table { width: 100%; min-width: 540px; border-collapse: collapse; }
 thead th { background: #f4f7f5; color: #536158; padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; text-transform: uppercase; letter-spacing: 0.07em; font-size: 0.68rem; }
 tbody td { padding: 10px 12px; border-bottom: 1px solid #edf1ee; font-size: 0.82rem; }
