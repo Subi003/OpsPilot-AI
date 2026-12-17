@@ -861,3 +861,4 @@ function setStatus(type, message) {
 window.addEventListener('beforeunload', () => {
   // Uploaded financial data is intentionally not persisted.
 });
+
